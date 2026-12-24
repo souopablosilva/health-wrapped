@@ -271,13 +271,15 @@
   .story-fill { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 0; }
   @media (min-width: 640px) { .st-big { font-size: 112px; } .st-title { font-size: 32px; } }
 
-  .bib { background: var(--paper); color: var(--obsidian); border-radius: 12px; padding: 16px; position: relative; box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
+  .bib { background: var(--paper); color: var(--obsidian); border-radius: 12px; padding: 30px 18px 16px; position: relative; box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
   .bib-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; border-bottom: 2px solid var(--obsidian); padding-bottom: 8px; }
   .bib-num { font-family: var(--font-display); font-weight: 700; font-size: 112px; line-height: 1; text-align: center; letter-spacing: -0.04em; padding: 12px 0 4px; font-variant-numeric: tabular-nums; }
   .bib-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px dashed #8a867e; padding-top: 10px; text-align: center; gap: 4px; }
   .bib-stats b { display: block; font-family: var(--font-display); font-size: 24px; font-variant-numeric: tabular-nums; }
   .bib-stats span { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
   .pin { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #b9b4a8; border: 2px solid #6f6b62; }
+  .pin-tl { top: 10px; left: 12px; }
+  .pin-tr { top: 10px; right: 12px; }
   .cover-title { font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: 1; text-transform: uppercase; }
   .cover-title em { font-style: normal; color: var(--coral-soft); display: block; }
 

@@ -133,7 +133,7 @@ function Cover({ s, lang }: { s: AnnualSummary; lang: Lang }) {
         <h1 class="cover-title" style={{ marginTop: 8 }}>{st.coverBib}<em>{s.year}</em></h1>
       </div>
       <div class="bib">
-        <span class="pin" style={{ top: 8, left: 8 }} /><span class="pin" style={{ top: 8, right: 8 }} />
+        <span class="pin pin-tl" aria-hidden="true" /><span class="pin pin-tr" aria-hidden="true" />
         <div class="bib-head"><span>HEALTH WRAPPED</span><span>{s.year}</span></div>
         <div class="bib-num">{fmtInt(s.workouts, lang)}</div>
         <p style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>{st.coverWorkouts}</p>
