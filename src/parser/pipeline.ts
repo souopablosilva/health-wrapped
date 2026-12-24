@@ -212,6 +212,7 @@ function finish(c: Collector, o: ParseOptions, meta: { fileName: string; xmlEntr
       keptWorkouts: kept,
       duplicatesRemoved: dd.removedByYear[y] ?? 0,
       overlapPairs: dd.pairsByYear[y] ?? [],
+      sources: dd.sourcesByYear[y] ?? [],
       activitySummaryDaysCovered: covered,
       daysInPeriod: s.daysInPeriod,
       steps: summarizeSources(c.steps, y, s.periodEnd),

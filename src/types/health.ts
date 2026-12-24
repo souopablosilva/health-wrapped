@@ -182,6 +182,7 @@ export interface YearAudit {
   keptWorkouts: number;
   duplicatesRemoved: number;
   overlapPairs: OverlapPair[];
+  sources?: { sourceName: string; workouts: number }[];
   activitySummaryDaysCovered: number;
   daysInPeriod: number;
   steps: StepSummary | null;

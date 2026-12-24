@@ -215,7 +215,9 @@ export const ptBR = {
     stepsTitle: 'Passos e distância',
     stepsTotal: '{n} passos em {year}',
     stepsSource: 'Fonte principal: {source}',
+    stepsAvgDay: 'Média de {n} passos por dia em {days} dias',
     distanceTotal: '{n} km de caminhada e corrida',
+    distanceAvgDay: '{n} km de caminhada e corrida (média de {avg} km/dia)',
 
     auditTitle: 'Como calculamos seus números',
     auditLead: 'Transparência sobre fontes, duplicados e cobertura.',
@@ -230,7 +232,7 @@ export const ptBR = {
     auditFile: 'Arquivo lido: {entry}',
     auditRecords: '{n} registros verificados no arquivo',
     auditStepsTitle: 'Passos por fonte',
-    auditStepsDivergent: 'As fontes de passos divergem em {p}% ({low} × {high}). Usamos só {primary}, sem somar as fontes.',
+    auditStepsDivergent: 'As fontes de passos divergem em {p}% na média diária ({low} × {high}). Usamos só {primary}, sem somar as fontes.',
     auditStepsOk: 'Usamos só a fonte com mais dias cobertos ({primary}), sem somar as fontes.',
     auditStepsNone: 'Não há registros de passos neste ano.',
     auditMedical: 'Registros médicos, batimentos detalhados e rotas de GPS não são lidos.',

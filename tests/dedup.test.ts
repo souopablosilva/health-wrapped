@@ -102,3 +102,36 @@ describe('steps by source', () => {
     expect(summarizeSources(newQuantityStore(), 2026, '2026-12-31')).toBeNull();
   });
 });
+
+describe('audit consistency', () => {
+  it('counts workout sources per year instead of mixing all years', () => {
+    const r = dedupeWorkouts([
+      w({ startDate: '2025-12-31 10:00:00 -0300', endDate: '2025-12-31 10:30:00 -0300', sourceName: 'Apple Watch' }),
+      w({ startDate: '2026-01-02 10:00:00 -0300', endDate: '2026-01-02 10:30:00 -0300', sourceName: 'Apple Watch' }),
+      w({ startDate: '2026-01-02 10:05:00 -0300', endDate: '2026-01-02 10:35:00 -0300', sourceName: 'Google Health' }),
+    ]);
+    expect(r.rawByYear[2025]).toBe(1);
+    expect(r.rawByYear[2026]).toBe(2);
+    expect(r.sourcesByYear[2026]).toEqual([
+      { sourceName: 'Apple Watch', workouts: 1 },
+      { sourceName: 'Google Health', workouts: 1 },
+    ]);
+  });
+
+  it('compares daily averages rather than raw totals across mismatched day coverage', () => {
+    const store = newQuantityStore();
+    for (let i = 1; i <= 300; i++) {
+      const m = String(Math.floor((i - 1) / 28) + 1).padStart(2, '0');
+      const d = String(((i - 1) % 28) + 1).padStart(2, '0');
+      addQuantity(store, { sourceName: 'Apple Watch', day: `2026-${m}-${d}`, value: 4800, unit: 'count' });
+    }
+    for (let i = 1; i <= 180; i++) {
+      const m = String(Math.floor((i - 1) / 28) + 1).padStart(2, '0');
+      const d = String(((i - 1) % 28) + 1).padStart(2, '0');
+      addQuantity(store, { sourceName: 'iPhone', day: `2026-${m}-${d}`, value: 4200, unit: 'count' });
+    }
+    const res = summarizeSources(store, 2026, '2026-12-31')!;
+    expect(res.divergent).toBe(false);
+    expect(res.divergencePct).toBeCloseTo(14.3, 1);
+  });
+});

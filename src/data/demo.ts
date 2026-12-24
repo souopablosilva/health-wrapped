@@ -125,6 +125,7 @@ export function buildDemoData(): WrappedData {
       keptWorkouts: dd.kept.filter((w) => w.year === y).length,
       duplicatesRemoved: dd.removedByYear[y] ?? 0,
       overlapPairs: dd.pairsByYear[y] ?? [],
+      sources: dd.sourcesByYear[y] ?? [],
       activitySummaryDaysCovered: covered,
       daysInPeriod: s.daysInPeriod,
       steps: s.steps,

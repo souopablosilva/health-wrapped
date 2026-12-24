@@ -84,6 +84,7 @@ export interface DedupResult {
   removedByYear: Record<number, number>;
   rawByYear: Record<number, number>;
   pairsByYear: Record<number, OverlapPair[]>;
+  sourcesByYear: Record<number, { sourceName: string; workouts: number }[]>;
 }
 
 export const OVERLAP_RATIO = 0.5;
@@ -111,11 +112,15 @@ function better(a: Candidate, b: Candidate): Candidate {
 export function dedupeWorkouts(input: RawWorkout[]): DedupResult {
   const items: Candidate[] = [];
   const rawByYear: Record<number, number> = {};
+  const sourceCountsByYear = new Map<number, Map<string, number>>();
   input.forEach((r, i) => {
     const w = toWorkoutItem(r, i);
     if (!w) return;
     items.push(w);
     rawByYear[w.year] = (rawByYear[w.year] ?? 0) + 1;
+    let sm = sourceCountsByYear.get(w.year);
+    if (!sm) { sm = new Map(); sourceCountsByYear.set(w.year, sm); }
+    sm.set(w.sourceName, (sm.get(w.sourceName) ?? 0) + 1);
   });
   items.sort((a, b) => a.startMs - b.startMs || a.endMs - b.endMs);
 
@@ -162,6 +167,10 @@ export function dedupeWorkouts(input: RawWorkout[]): DedupResult {
     }
   }
   for (const y of Object.keys(pairsByYear)) pairsByYear[+y]!.sort((a, b) => b.count - a.count);
+  const sourcesByYear: Record<number, { sourceName: string; workouts: number }[]> = {};
+  for (const [y, sm] of sourceCountsByYear) {
+    sourcesByYear[y] = [...sm].map(([sourceName, workouts]) => ({ sourceName, workouts })).sort((a, b) => b.workouts - a.workouts);
+  }
   return {
     kept: clean,
     duplicatesRemoved,
@@ -169,6 +178,7 @@ export function dedupeWorkouts(input: RawWorkout[]): DedupResult {
     removedByYear,
     rawByYear,
     pairsByYear,
+    sourcesByYear,
   };
 }
 
@@ -247,10 +257,13 @@ export function summarizeSources(store: DailyBySource, year: number, periodEnd: 
   let low: string | null = null;
   let highName: string | null = null;
   if (high.length >= 2) {
-    const byTotal = [...high].sort((a, b) => a.total - b.total);
-    const lo = byTotal[0]!, hi = byTotal[byTotal.length - 1]!;
-    if (lo.total > 0) {
-      divergencePct = Math.round(((hi.total - lo.total) / lo.total) * 1000) / 10;
+    // Compare daily averages so a source covering fewer days does not look wildly divergent.
+    const byAvg = [...high]
+      .map((s) => ({ sourceName: s.sourceName, avg: s.daysCovered > 0 ? s.total / s.daysCovered : 0 }))
+      .sort((a, b) => a.avg - b.avg);
+    const lo = byAvg[0]!, hi = byAvg[byAvg.length - 1]!;
+    if (lo.avg > 0) {
+      divergencePct = Math.round(((hi.avg - lo.avg) / lo.avg) * 1000) / 10;
       divergent = divergencePct > DIVERGENCE_THRESHOLD_PCT;
       low = lo.sourceName;
       highName = hi.sourceName;

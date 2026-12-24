@@ -216,7 +216,9 @@ export const en: Dict = {
     stepsTitle: 'Steps and distance',
     stepsTotal: '{n} steps in {year}',
     stepsSource: 'Primary source: {source}',
+    stepsAvgDay: 'Average of {n} steps per day across {days} days',
     distanceTotal: '{n} km walking and running',
+    distanceAvgDay: '{n} km walking and running (avg. {avg} km/day)',
 
     auditTitle: 'How we calculated your numbers',
     auditLead: 'Transparency about sources, duplicates and coverage.',
@@ -231,7 +233,7 @@ export const en: Dict = {
     auditFile: 'File read: {entry}',
     auditRecords: '{n} records checked in the file',
     auditStepsTitle: 'Steps by source',
-    auditStepsDivergent: 'Step sources differ by {p}% ({low} × {high}). We use only {primary}, without adding sources together.',
+    auditStepsDivergent: 'Step sources differ by {p}% in daily average ({low} × {high}). We use only {primary}, without adding sources together.',
     auditStepsOk: 'We use only the source with the most days covered ({primary}), without adding sources together.',
     auditStepsNone: 'There are no step records for this year.',
     auditMedical: 'Medical records, detailed heart-rate samples and GPS routes are not read.',

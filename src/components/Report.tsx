@@ -179,62 +179,100 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
           {s.fitnessPlusWorkouts > 0 && <p class="small muted" style={{ marginTop: 12 }}>{fill(r.fitnessPlusNote, { n: s.fitnessPlusWorkouts })}</p>}
         </section>
 
-        {steps && (
-          <section class="card" data-testid="steps">
-            <h2 class="section-title">{r.stepsTitle}</h2>
-            <p style={{ marginTop: 8 }}><b class="num">{fill(r.stepsTotal, { n: fmtInt(steps.total, lang), year })}</b></p>
-            <p class="small muted">{fill(r.stepsSource, { source: steps.primarySource })}</p>
-            {s.distanceKm !== null && <p class="small muted">{fill(r.distanceTotal, { n: fmtDec(s.distanceKm, lang, 0) })}</p>}
-          </section>
-        )}
+        {steps && (() => {
+          const primaryDays = steps.sources.find((x) => x.sourceName === steps.primarySource)?.daysCovered ?? 0;
+          const avgSteps = primaryDays > 0 ? Math.round(steps.total / primaryDays) : 0;
+          const avgDist = primaryDays > 0 && s.distanceKm !== null ? s.distanceKm / primaryDays : null;
+          return (
+            <section class="card" data-testid="steps">
+              <h2 class="section-title">{r.stepsTitle}</h2>
+              <div class="steps-summary">
+                <p><b class="num">{fill(r.stepsTotal, { n: fmtInt(steps.total, lang), year })}</b></p>
+                {primaryDays > 0 && <p class="small muted">{fill(r.stepsAvgDay, { n: fmtInt(avgSteps, lang), days: fmtInt(primaryDays, lang) })}</p>}
+                <p class="small muted">{fill(r.stepsSource, { source: steps.primarySource })}</p>
+                {s.distanceKm !== null && (
+                  <p class="small muted">
+                    {avgDist !== null
+                      ? fill(r.distanceAvgDay, { n: fmtDec(s.distanceKm, lang, 0), avg: fmtDec(avgDist, lang, 1) })
+                      : fill(r.distanceTotal, { n: fmtDec(s.distanceKm, lang, 0) })}
+                  </p>
+                )}
+              </div>
+            </section>
+          );
+        })()}
 
         <section class="card" id="audit" data-testid="audit">
           <h2 class="section-title">{r.auditTitle}</h2>
           <p class="muted small">{r.auditLead}</p>
-          {audit && (
-            <>
-              <div class="audit-grid" style={{ marginTop: 16 }}>
-                <div class="kpi"><span class="kpi-value">{fmtInt(audit.rawWorkouts, lang)}</span><span class="kpi-label">{r.auditRaw}</span></div>
-                <div class="kpi"><span class="kpi-value" data-testid="audit-removed">{fmtInt(audit.duplicatesRemoved, lang)}</span><span class="kpi-label">{r.auditRemoved}</span></div>
-                <div class="kpi"><span class="kpi-value" data-testid="audit-kept">{fmtInt(audit.keptWorkouts, lang)}</span><span class="kpi-label">{r.auditKept}</span></div>
-              </div>
-              <div class="grid-2" style={{ marginTop: 16 }}>
-                <div>
-                  <h3 class="h3" style={{ fontSize: 16 }}>{r.auditPairs}</h3>
-                  {audit.overlapPairs.length === 0 ? <p class="small muted">{r.auditNoPairs}</p> : (
-                    <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
-                      {audit.overlapPairs.slice(0, 5).map((p) => <li key={p.keptSource + p.removedSource} class="small">{p.removedSource === p.keptSource ? `${p.keptSource} × ${p.removedSource}: ${p.count}` : fill(r.auditPair, { removed: p.removedSource, kept: p.keptSource }) + ': ' + p.count}</li>)}
-                    </ul>
-                  )}
-                  <h3 class="h3" style={{ fontSize: 16, marginTop: 16 }}>{r.auditSources}</h3>
-                  <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
-                    {data.audit.sources.map((x) => <li key={x.sourceName} class="small">{x.sourceName}: {fmtInt(x.workouts, lang)}</li>)}
-                  </ul>
+          {audit && (() => {
+            const yearSources = audit.sources ?? data.audit.sources;
+            return (
+              <div class="audit-body">
+                <div class="audit-grid">
+                  <div class="kpi"><span class="kpi-value">{fmtInt(audit.rawWorkouts, lang)}</span><span class="kpi-label">{r.auditRaw}</span></div>
+                  <div class="kpi"><span class="kpi-value" data-testid="audit-removed">{fmtInt(audit.duplicatesRemoved, lang)}</span><span class="kpi-label">{r.auditRemoved}</span></div>
+                  <div class="kpi"><span class="kpi-value" data-testid="audit-kept">{fmtInt(audit.keptWorkouts, lang)}</span><span class="kpi-label">{r.auditKept}</span></div>
                 </div>
-                <div>
-                  <h3 class="h3" style={{ fontSize: 16 }}>{r.auditStepsTitle}</h3>
-                  {steps ? (
-                    <>
-                      <ul style={{ margin: '8px 0', paddingLeft: 20 }}>
-                        {steps.sources.map((x) => <li key={x.sourceName} class="small">{x.sourceName}: {fmtInt(x.total, lang)} · {fill(r.auditDays, { n: x.daysCovered })}</li>)}
+                <div class="grid-2">
+                  <div class="audit-panel">
+                    <div class="audit-group">
+                      <h3 class="audit-subtitle">{r.auditPairs}</h3>
+                      {audit.overlapPairs.length === 0 ? <p class="small muted">{r.auditNoPairs}</p> : (
+                        <ul class="audit-list">
+                          {audit.overlapPairs.slice(0, 5).map((p) => (
+                            <li key={p.keptSource + p.removedSource} class="small">
+                              <span>{p.removedSource === p.keptSource ? `${p.keptSource} × ${p.removedSource}` : fill(r.auditPair, { removed: p.removedSource, kept: p.keptSource })}</span>
+                              <span class="num">{fmtInt(p.count, lang)}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                    <div class="audit-group">
+                      <h3 class="audit-subtitle">{r.auditSources}</h3>
+                      <ul class="audit-list">
+                        {yearSources.map((x) => (
+                          <li key={x.sourceName} class="small">
+                            <span>{x.sourceName}</span>
+                            <span class="num">{fmtInt(x.workouts, lang)}</span>
+                          </li>
+                        ))}
                       </ul>
-                      <p class={steps.divergent ? 'warn small' : 'small'} data-testid="steps-warning">
-                        {steps.divergent
-                          ? fill(r.auditStepsDivergent, { p: fmtDec(steps.divergencePct ?? 0, lang, 0), low: steps.divergenceLow ?? '', high: steps.divergenceHigh ?? '', primary: steps.primarySource })
-                          : fill(r.auditStepsOk, { primary: steps.primarySource })}
-                      </p>
-                    </>
-                  ) : <p class="small muted">{r.auditStepsNone}</p>}
+                    </div>
+                  </div>
+                  <div class="audit-panel">
+                    <div class="audit-group">
+                      <h3 class="audit-subtitle">{r.auditStepsTitle}</h3>
+                      {steps ? (
+                        <>
+                          <ul class="audit-list">
+                            {steps.sources.map((x) => (
+                              <li key={x.sourceName} class="small">
+                                <span>{x.sourceName}</span>
+                                <span class="num">{fmtInt(x.total, lang)} · {fill(r.auditDays, { n: x.daysCovered })}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          <p class={steps.divergent ? 'warn small' : 'small muted'} data-testid="steps-warning">
+                            {steps.divergent
+                              ? fill(r.auditStepsDivergent, { p: fmtDec(steps.divergencePct ?? 0, lang, 0), low: steps.divergenceLow ?? '', high: steps.divergenceHigh ?? '', primary: steps.primarySource })
+                              : fill(r.auditStepsOk, { primary: steps.primarySource })}
+                          </p>
+                        </>
+                      ) : <p class="small muted">{r.auditStepsNone}</p>}
+                    </div>
+                  </div>
                 </div>
+                <ul class="audit-meta small muted">
+                  <li>{fill(r.auditCoverage, { n: audit.activitySummaryDaysCovered, total: audit.daysInPeriod })}</li>
+                  {!data.demo && <li data-testid="audit-entry">{fill(r.auditFile, { entry: data.audit.xmlEntryName })}</li>}
+                  {!data.demo && <li>{fill(r.auditRecords, { n: fmtInt(data.audit.recordsScanned, lang) })}</li>}
+                  <li>{r.auditMedical}</li>
+                </ul>
               </div>
-              <ul class="small muted" style={{ margin: '16px 0 0', paddingLeft: 20, display: 'grid', gap: 4 }}>
-                <li>{fill(r.auditCoverage, { n: audit.activitySummaryDaysCovered, total: audit.daysInPeriod })}</li>
-                {!data.demo && <li data-testid="audit-entry">{fill(r.auditFile, { entry: data.audit.xmlEntryName })}</li>}
-                {!data.demo && <li>{fill(r.auditRecords, { n: fmtInt(data.audit.recordsScanned, lang) })}</li>}
-                <li>{r.auditMedical}</li>
-              </ul>
-            </>
-          )}
+            );
+          })()}
         </section>
 
         <section class="card" data-testid="log">
