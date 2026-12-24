@@ -219,7 +219,7 @@
   .steps-summary { display: grid; gap: 4px; margin-top: var(--s2); }
   .audit-body { display: grid; gap: var(--s5); margin-top: var(--s4); }
   .audit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
-  @media (min-width: 640px) { .audit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 640px) { .audit-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }
   .audit-panel { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s4); display: grid; gap: var(--s4); align-content: start; min-width: 0; }
   .audit-group { display: grid; gap: var(--s2); min-width: 0; }
   .audit-subtitle { font-family: var(--font-display); font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--text); margin: 0; }

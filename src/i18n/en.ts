@@ -224,6 +224,7 @@ export const en: Dict = {
     auditLead: 'Transparency about sources, duplicates and coverage.',
     auditRaw: 'Workouts read',
     auditRemoved: 'Duplicates removed',
+    auditShortWalks: 'Walks < 20 min ignored',
     auditKept: 'Workouts counted',
     auditPairs: 'Duplicates by source pair',
     auditPair: '{removed} duplicated {kept}',

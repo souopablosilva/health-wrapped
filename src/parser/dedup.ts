@@ -76,9 +76,17 @@ export function toWorkoutItem(r: RawWorkout, id: number): (WorkoutItem & { prior
   };
 }
 
+export const MIN_WALK_DURATION_MIN = 20;
+
+export function isShortWalk(w: Pick<WorkoutItem, 'modality' | 'durationMin'>): boolean {
+  return w.modality === 'walking' && w.durationMin < MIN_WALK_DURATION_MIN;
+}
+
 export interface DedupResult {
   kept: WorkoutItem[];
   duplicatesRemoved: number;
+  shortWalksIgnored: number;
+  shortWalksIgnoredByYear: Record<number, number>;
   overlapPairs: OverlapPair[];
   /** duplicates removed, per year of the kept workout's start */
   removedByYear: Record<number, number>;
@@ -158,7 +166,17 @@ export function dedupeWorkouts(input: RawWorkout[]): DedupResult {
   }
 
   kept.sort((a, b) => a.startMs - b.startMs);
-  const clean = kept.map(({ priority: _p, ...w }) => w);
+  const shortWalksIgnoredByYear: Record<number, number> = {};
+  let shortWalksIgnored = 0;
+  const clean: WorkoutItem[] = [];
+  for (const { priority: _p, ...w } of kept) {
+    if (isShortWalk(w)) {
+      shortWalksIgnored++;
+      shortWalksIgnoredByYear[w.year] = (shortWalksIgnoredByYear[w.year] ?? 0) + 1;
+      continue;
+    }
+    clean.push(w);
+  }
   const pairs = [...pairCounts.values()].sort((a, b) => b.count - a.count);
   const pairsByYear: Record<number, OverlapPair[]> = {};
   for (const p of pairs) {
@@ -174,6 +192,8 @@ export function dedupeWorkouts(input: RawWorkout[]): DedupResult {
   return {
     kept: clean,
     duplicatesRemoved,
+    shortWalksIgnored,
+    shortWalksIgnoredByYear,
     overlapPairs: pairs.map(({ keptSource, removedSource, count }) => ({ keptSource, removedSource, count })),
     removedByYear,
     rawByYear,

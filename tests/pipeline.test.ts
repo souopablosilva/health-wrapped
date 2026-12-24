@@ -14,9 +14,10 @@ describe('pipeline (zip streaming)', () => {
     expect(data.years).toEqual([2025, 2026]);
     expect(data.audit.workoutsScanned).toBe(stats.workouts + stats.duplicates);
     const removed = data.audit.years.reduce((s, y) => s + y.duplicatesRemoved, 0);
+    const shortWalks = data.audit.years.reduce((s, y) => s + (y.shortWalksIgnored ?? 0), 0);
     // Same-day synthetic workouts can also overlap each other, so removed >= injected duplicates.
     expect(removed).toBeGreaterThanOrEqual(stats.duplicates);
-    expect(data.workouts).toHaveLength(data.audit.workoutsScanned - removed);
+    expect(data.workouts).toHaveLength(data.audit.workoutsScanned - removed - shortWalks);
     expect(data.workouts.every((w) => w.sourceName === 'Apple Watch de Marina')).toBe(true);
     expect(data.summaries['2026']!.steps!.divergent).toBe(true);
     expect(data.summaries['2026']!.energySource).toBe('activity-summary');

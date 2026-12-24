@@ -211,6 +211,7 @@ function finish(c: Collector, o: ParseOptions, meta: { fileName: string; xmlEntr
       rawWorkouts: dd.rawByYear[y] ?? kept,
       keptWorkouts: kept,
       duplicatesRemoved: dd.removedByYear[y] ?? 0,
+      shortWalksIgnored: dd.shortWalksIgnoredByYear[y] ?? 0,
       overlapPairs: dd.pairsByYear[y] ?? [],
       sources: dd.sourcesByYear[y] ?? [],
       activitySummaryDaysCovered: covered,

@@ -212,6 +212,7 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
                 <div class="audit-grid">
                   <div class="kpi"><span class="kpi-value">{fmtInt(audit.rawWorkouts, lang)}</span><span class="kpi-label">{r.auditRaw}</span></div>
                   <div class="kpi"><span class="kpi-value" data-testid="audit-removed">{fmtInt(audit.duplicatesRemoved, lang)}</span><span class="kpi-label">{r.auditRemoved}</span></div>
+                  {(audit.shortWalksIgnored ?? 0) > 0 && <div class="kpi"><span class="kpi-value" data-testid="audit-short-walks">{fmtInt(audit.shortWalksIgnored!, lang)}</span><span class="kpi-label">{r.auditShortWalks}</span></div>}
                   <div class="kpi"><span class="kpi-value" data-testid="audit-kept">{fmtInt(audit.keptWorkouts, lang)}</span><span class="kpi-label">{r.auditKept}</span></div>
                 </div>
                 <div class="grid-2">

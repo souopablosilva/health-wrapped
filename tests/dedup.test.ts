@@ -134,4 +134,17 @@ describe('audit consistency', () => {
     expect(res.divergent).toBe(false);
     expect(res.divergencePct).toBeCloseTo(14.3, 1);
   });
+
+  it('ignores walking sessions shorter than 20 minutes while keeping >= 20 min walks and short runs', () => {
+    const r = dedupeWorkouts([
+      w({ activityType: 'HKWorkoutActivityTypeWalking', duration: 15, startDate: '2026-11-02 05:17:00 -0300', endDate: '2026-11-02 05:32:00 -0300', sourceName: 'Google Health' }),
+      w({ activityType: 'HKWorkoutActivityTypeWalking', duration: 19.9, startDate: '2026-11-02 08:02:00 -0300', endDate: '2026-11-02 08:22:00 -0300', sourceName: 'Apple Watch' }),
+      w({ activityType: 'HKWorkoutActivityTypeWalking', duration: 20, startDate: '2026-11-02 10:00:00 -0300', endDate: '2026-11-02 10:20:00 -0300', sourceName: 'Apple Watch' }),
+      w({ activityType: 'HKWorkoutActivityTypeRunning', duration: 12, startDate: '2026-11-02 18:00:00 -0300', endDate: '2026-11-02 18:12:00 -0300', sourceName: 'Apple Watch' }),
+    ]);
+    expect(r.kept).toHaveLength(2);
+    expect(r.shortWalksIgnored).toBe(2);
+    expect(r.shortWalksIgnoredByYear[2026]).toBe(2);
+    expect(r.duplicatesRemoved).toBe(0);
+  });
 });

@@ -223,6 +223,7 @@ export const ptBR = {
     auditLead: 'Transparência sobre fontes, duplicados e cobertura.',
     auditRaw: 'Treinos lidos',
     auditRemoved: 'Duplicados removidos',
+    auditShortWalks: 'Caminhadas < 20 min ignoradas',
     auditKept: 'Treinos contados',
     auditPairs: 'Duplicados por par de fontes',
     auditPair: '{removed} repetia {kept}',
