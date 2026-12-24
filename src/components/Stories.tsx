@@ -68,7 +68,7 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
     <div class="stories-page">
       <div class="stories-stage">
         <section
-          class={'story' + (paper ? ' paper' : '')}
+          class={'story' + (paper ? ' paper' : '') + (isPoster ? ' is-poster' : '')}
           aria-roledescription="carousel"
           aria-label={st.label}
           style={{ ['--story-ms' as string]: STORY_MS + 'ms' }}
@@ -90,7 +90,10 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
           onPointerUp={clearHold}
           onPointerCancel={clearHold}
           onPointerLeave={clearHold}
-          onTouchStart={(e: TouchEvent) => { const t = e.touches[0]!; touch.current = { x: t.clientX, y: t.clientY }; }}
+          onTouchStart={(e: TouchEvent) => {
+            if (isPoster || (e.target as Element | null)?.closest('input, select, textarea, button, a')) { touch.current = null; return; }
+            const t = e.touches[0]!; touch.current = { x: t.clientX, y: t.clientY };
+          }}
           onTouchMove={(e: TouchEvent) => {
             const start = touch.current;
             if (!start) return;
@@ -449,7 +452,7 @@ function PosterCard({ s, lang, demo, onOpenReport, setStatus }: { s: AnnualSumma
         </div>
         <div class="field">
           <label for="poster-name">{st.posterName} <span class="st-note">· {st.posterNameHint}</span></label>
-          <input id="poster-name" class="input" type="text" maxLength={24} value={name} autocomplete="off" onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+          <input id="poster-name" class="input" type="text" maxLength={24} value={name} autocomplete="off" enterKeyHint="done" onFocus={(e) => { const el = e.currentTarget as HTMLElement; window.setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 150); }} onInput={(e) => setName((e.target as HTMLInputElement).value)} />
         </div>
         <div class="poster-actions">
           <button type="button" class="btn btn-secondary" onClick={download} disabled={busy || !url} data-testid="poster-download">{st.posterDownload}</button>

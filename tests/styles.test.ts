@@ -32,3 +32,12 @@ describe('Preact inline style units', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+describe('mobile keyboard & iOS Safari input rules', () => {
+  it('keeps form inputs at >= 16px to prevent iOS Safari auto-zoom and allows text selection in poster input', () => {
+    const css = readFileSync(join(process.cwd(), 'src/styles/global.css'), 'utf8');
+    expect(css).toMatch(/\.select,\s*\.input\s*\{[^}]*font-size:\s*16px/);
+    expect(css).toMatch(/\.poster-controls\s+\.input\s*\{[^}]*font-size:\s*16px/);
+    expect(css).toMatch(/\.poster-controls\s+\.input\s*\{[^}]*user-select:\s*text/);
+  });
+});

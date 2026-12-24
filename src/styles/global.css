@@ -185,8 +185,9 @@
   .report-bar .spacer { flex: 1; }
   .select, .input {
     min-height: 44px; border: 1.5px solid var(--border-strong); border-radius: var(--radius); background: var(--surface);
-    padding: 8px 12px; color: var(--text); max-width: 100%;
+    padding: 8px 12px; color: var(--text); font-size: 16px; max-width: 100%; width: 100%;
   }
+  .report-bar .select { width: auto; }
   .field { display: flex; flex-direction: column; gap: 4px; }
   .field label { font-size: 14px; font-weight: 600; }
   .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -251,9 +252,12 @@
     touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   .story.paper { background: var(--paper); color: var(--obsidian); }
+  .story.is-poster { height: auto; min-height: 100dvh; overflow-x: clip; overflow-y: visible; }
+  .story.is-poster .story-body { overflow: visible; }
   @media (min-width: 640px) {
     .stories-stage { padding: 16px; }
     .story { width: min(100%, calc((100dvh - 32px) * 9 / 16)); height: min(calc(100dvh - 32px), calc(100vw * 16 / 9)); border-radius: 24px; box-shadow: 0 24px 64px rgb(0 0 0 / 0.5); }
+    .story.is-poster { height: min(calc(100dvh - 32px), calc(100vw * 16 / 9)); min-height: 0; overflow-y: auto; }
   }
   .story-progress { display: flex; gap: 4px; padding: 12px 16px 0; position: relative; z-index: 5; }
   .story-progress span { flex: 1; height: 3px; border-radius: 2px; background: rgb(245 242 235 / 0.25); overflow: hidden; }
@@ -337,17 +341,18 @@
   .record small { font-size: 14px; opacity: 0.85; }
 
   /* Poster card */
-  .poster-stage { position: relative; z-index: 4; height: 100%; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
-  .poster-preview { flex: 1; min-height: 0; display: grid; place-items: center; }
+  .poster-stage { position: relative; z-index: 4; flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; width: 100%; }
+  .poster-preview { flex: 1 1 0; min-height: 220px; display: grid; place-items: center; }
+  @media (min-width: 640px) { .poster-preview { min-height: 150px; } }
   .poster-preview { overflow: hidden; position: relative; }
   .poster-preview img { position: absolute; inset: 0; margin: auto; height: 100% !important; width: auto !important; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35); object-fit: contain; }
-  .poster-controls { display: grid; gap: 8px; font-size: 14px; position: relative; z-index: 6; }
+  .poster-controls { display: grid; gap: 8px; font-size: 14px; position: relative; z-index: 6; min-width: 0; width: 100%; }
   .seg { display: inline-flex; border: 1.5px solid rgb(245 242 235 / 0.4); border-radius: 999px; overflow: hidden; }
   .seg button { border: 0; background: transparent; color: inherit; min-height: 36px; padding: 4px 14px; cursor: pointer; font-weight: 600; }
   .seg button[aria-pressed="true"] { background: var(--paper); color: var(--obsidian); }
   .toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
   .toggle input { width: 20px; height: 20px; accent-color: var(--coral); }
-  .poster-controls .input { min-height: 40px; background: rgb(245 242 235 / 0.08); color: inherit; border-color: rgb(245 242 235 / 0.4); }
+  .poster-controls .input { min-height: 44px; font-size: 16px; background: rgb(245 242 235 / 0.08); color: inherit; border-color: rgb(245 242 235 / 0.4); user-select: text; -webkit-user-select: text; }
   .poster-controls .input::placeholder { color: rgb(245 242 235 / 0.6); }
   .poster-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .poster-actions .btn { min-height: 44px; padding: 8px 12px; font-size: 14px; }
