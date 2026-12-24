@@ -99,9 +99,13 @@ function num(v: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-function toKcal(v: number | null, unit: string | undefined): number | null {
+export function toKcal(v: number | null, unit: string | undefined): number | null {
   if (v === null) return null;
-  const u = (unit ?? 'kcal').toLowerCase();
+  const raw = (unit ?? 'kcal').trim();
+  // HealthKit writes large dietary Calories (1 kcal) as "Cal" (capital C)
+  // and small thermochemical calories (0.001 kcal) as "cal" (lowercase).
+  if (raw === 'Cal') return v;
+  const u = raw.toLowerCase();
   if (u === 'kj') return v / 4.184;
   if (u === 'cal') return v / 1000;
   return v;

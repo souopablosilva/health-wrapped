@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { HealthXmlScanner, decodeEntities, isCandidateXmlEntry, parseHealthTimestamp, type RawWorkout, type ScanSink } from '../src/parser/streaming-xml';
+import { HealthXmlScanner, decodeEntities, isCandidateXmlEntry, parseHealthTimestamp, toKcal, type RawActivitySummary, type RawWorkout, type ScanSink } from '../src/parser/streaming-xml';
 
 function collect(xml: string, chunkSize: number) {
   const workouts: RawWorkout[] = [];
   const steps: { sourceName: string; day: string; value: number }[] = [];
   const summaries: string[] = [];
+  const rawSummaries: RawActivitySummary[] = [];
   const sink: ScanSink = {
     onWorkout: (w) => workouts.push(w),
-    onActivitySummary: (a) => summaries.push(a.date),
+    onActivitySummary: (a) => { summaries.push(a.date); rawSummaries.push(a); },
     onSteps: (q) => steps.push(q),
     onDistance: () => {},
   };
@@ -15,7 +16,7 @@ function collect(xml: string, chunkSize: number) {
   const bytes = new TextEncoder().encode(xml);
   for (let i = 0; i < bytes.length; i += chunkSize) s.pushBytes(bytes.subarray(i, i + chunkSize));
   s.end();
-  return { workouts, steps, summaries, stats: s.stats };
+  return { workouts, steps, summaries, rawSummaries, stats: s.stats };
 }
 
 const XML = `<?xml version="1.0" encoding="UTF-8"?>
@@ -105,5 +106,24 @@ describe('local timestamps', () => {
   });
   it('rejects garbage', () => {
     expect(parseHealthTimestamp('yesterday')).toBeNull();
+  });
+});
+
+describe('energy unit conversion', () => {
+  it('treats HealthKit Cal (capital C) as kcal, not small calories', () => {
+    expect(toKcal(750, 'Cal')).toBe(750);
+    expect(toKcal(750, ' Cal ')).toBe(750);
+    expect(toKcal(500, 'kcal')).toBe(500);
+    expect(toKcal(500, 'kCal')).toBe(500);
+    expect(toKcal(418.4, 'kJ')).toBeCloseTo(100, 3);
+    expect(toKcal(5000, 'cal')).toBe(5);
+  });
+
+  it('parses WorkoutStatistics and ActivitySummary with unit="Cal" as kcal', () => {
+    const calXml = `<HealthData><Workout workoutActivityType="HKWorkoutActivityTypeHiking" duration="60" durationUnit="min" sourceName="Apple Watch" startDate="2026-06-09 10:00:00 -0300" endDate="2026-06-09 11:00:00 -0300"><WorkoutStatistics type="HKQuantityTypeIdentifierActiveEnergyBurned" sum="420" unit="Cal"/></Workout><ActivitySummary dateComponents="2026-06-09" activeEnergyBurned="610" activeEnergyBurnedGoal="500" activeEnergyBurnedUnit="Cal" appleExerciseTime="60" appleExerciseTimeGoal="30" appleStandHours="12" appleStandHoursGoal="12"/></HealthData>`;
+    const r = collect(calXml, 23);
+    expect(r.workouts[0]!.energyKcal).toBe(420);
+    expect(r.rawSummaries[0]!.activeEnergy).toBe(610);
+    expect(r.rawSummaries[0]!.activeEnergyGoal).toBe(500);
   });
 });
