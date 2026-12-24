@@ -74,7 +74,7 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
         </div>
       </header>
 
-      <main id="main" class="wrap stack" style={{ paddingTop: 24 }}>
+      <main id="main" class="wrap stack" style={{ paddingTop: '24px' }}>
         <div>
           <h1 class="h2">{fill(r.title, { year })}</h1>
           {s.partialYear && <p class="muted small">{fill(r.partialNote, { start: fmtDate(s.periodStart, lang), end: fmtDate(s.periodEnd, lang) })}</p>}
@@ -92,7 +92,7 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
         {s.yoy && (
           <section class="card" data-testid="yoy-card">
             <h2 class="section-title">{fill(r.yoyTitle, { prev: s.yoy.previousYear })}</h2>
-            <div class="grid-kpi" style={{ marginTop: 12 }}>
+            <div class="grid-kpi" style={{ marginTop: '12px' }}>
               {[
                 { l: d.stories.yoyWorkouts, a: fmtInt(s.workouts, lang), b: fmtInt(s.yoy.previousWorkouts, lang), p: s.yoy.workoutsDeltaPct },
                 { l: d.stories.yoyTime, a: fmtDuration(s.durationMin, lang), b: fmtDuration(s.yoy.previousDurationMin, lang), p: s.yoy.durationDeltaPct },
@@ -105,17 +105,17 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
                 </div>
               ))}
             </div>
-            {s.yoy.previousPartial && <p class="small muted" style={{ marginTop: 8 }}>{fill(r.yoyPartial, { prev: s.yoy.previousYear })}</p>}
+            {s.yoy.previousPartial && <p class="small muted" style={{ marginTop: '8px' }}>{fill(r.yoyPartial, { prev: s.yoy.previousYear })}</p>}
           </section>
         )}
 
         <section class="card" data-testid="heatmap">
           <h2 class="section-title">{r.heatmapTitle}</h2>
           <p class="muted small">{r.heatmapLead}</p>
-          <div style={{ marginTop: 12 }}>
+          <div style={{ marginTop: '12px' }}>
             <YearHeatmap s={s} d={d} lang={lang} onPick={setPicked} selected={picked?.day ?? null} />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginTop: '8px', alignItems: 'center' }}>
             <p class="small" role="status" data-testid="heatmap-tip">
               {picked ? (picked.workouts > 0 ? fill(r.heatmapDay, { date: fmtDate(picked.day, lang), n: picked.workouts, min: picked.durationMin }) : fill(r.heatmapEmpty, { date: fmtDate(picked.day, lang) })) : '\u00a0'}
             </p>
@@ -150,14 +150,14 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
           <section class="card" data-testid="matrix">
             <h2 class="section-title">{r.matrixTitle}</h2>
             <p class="muted small">{r.matrixLead}</p>
-            <div style={{ marginTop: 12 }}><HourMatrix s={s} d={d} lang={lang} /></div>
-            {s.peakHour !== null && <p class="small" style={{ marginTop: 8 }}>{fill(d.stories.clockTitle, { hour: fmtHour(s.peakHour, lang) })} · {d.stories.clockClubs[s.timeClub]}</p>}
+            <div style={{ marginTop: '12px' }}><HourMatrix s={s} d={d} lang={lang} /></div>
+            {s.peakHour !== null && <p class="small" style={{ marginTop: '8px' }}>{fill(d.stories.clockTitle, { hour: fmtHour(s.peakHour, lang) })} · {d.stories.clockClubs[s.timeClub]}</p>}
           </section>
         </div>
 
         <section class="card" data-testid="modalities">
           <h2 class="section-title">{r.modalitiesTitle}</h2>
-          <div class="only-mobile cards-list" style={{ marginTop: 12 }}>
+          <div class="only-mobile cards-list" style={{ marginTop: '12px' }}>
             {s.modalities.map((m) => (
               <div class="row-card" key={m.modality}>
                 <div class="row-top"><span>{d.modalities[m.modality]}{m.fitnessPlusCount > 0 ? ' · ' + r.logFitness : ''}</span><span class="num">{fmtDuration(m.durationMin, lang)}</span></div>
@@ -166,7 +166,7 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
               </div>
             ))}
           </div>
-          <div class="only-desktop table-wrap" style={{ marginTop: 12 }}>
+          <div class="only-desktop table-wrap" style={{ marginTop: '12px' }}>
             <table class="data">
               <thead><tr><th>{r.modalityCols.modality}</th><th class="n">{r.modalityCols.count}</th><th class="n">{r.modalityCols.time}</th><th class="n">{r.modalityCols.avg}</th><th class="n">{r.modalityCols.energy}</th></tr></thead>
               <tbody>
@@ -176,7 +176,7 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
               </tbody>
             </table>
           </div>
-          {s.fitnessPlusWorkouts > 0 && <p class="small muted" style={{ marginTop: 12 }}>{fill(r.fitnessPlusNote, { n: s.fitnessPlusWorkouts })}</p>}
+          {s.fitnessPlusWorkouts > 0 && <p class="small muted" style={{ marginTop: '12px' }}>{fill(r.fitnessPlusNote, { n: s.fitnessPlusWorkouts })}</p>}
         </section>
 
         {steps && (() => {
@@ -277,7 +277,7 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
 
         <section class="card" data-testid="log">
           <h2 class="section-title">{r.logTitle}</h2>
-          <div class="log-controls" style={{ marginTop: 12 }}>
+          <div class="log-controls" style={{ marginTop: '12px' }}>
             <div class="field">
               <label for="log-search">{r.logSearch}</label>
               <input id="log-search" class="input" type="search" value={query} onInput={(e) => { setQuery((e.target as HTMLInputElement).value); setPage(0); }} data-testid="log-search" />
@@ -292,13 +292,13 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
           </div>
           <p class="small muted" role="status" data-testid="log-count">{fill(r.logCount, { n: fmtInt(filtered.length, lang) })}</p>
           {filtered.length === 0 ? (
-            <div class="stack" style={{ marginTop: 12, gap: 12 }}>
+            <div class="stack" style={{ marginTop: '12px', gap: '12px' }}>
               <p>{r.logEmpty}</p>
               <div><button type="button" class="btn btn-secondary btn-sm" onClick={() => { setQuery(''); setMod(''); }}>{r.logClear}</button></div>
             </div>
           ) : (
             <>
-              <div class="only-mobile cards-list" style={{ marginTop: 8 }}>
+              <div class="only-mobile cards-list" style={{ marginTop: '8px' }}>
                 {slice.map((w) => (
                   <div class="row-card" key={w.id}>
                     <div class="row-top"><span>{d.modalities[w.modality]}{w.fitnessPlus ? ' · ' + r.logFitness : ''}</span><span class="num">{fmtDuration(w.durationMin, lang)}</span></div>
@@ -306,7 +306,7 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
                   </div>
                 ))}
               </div>
-              <div class="only-desktop table-wrap" style={{ marginTop: 8 }}>
+              <div class="only-desktop table-wrap" style={{ marginTop: '8px' }}>
                 <table class="data">
                   <thead><tr><th>{r.logCols.date}</th><th>{r.logCols.modality}</th><th class="n">{r.logCols.duration}</th><th class="n">{r.logCols.energy}</th><th>{r.logCols.source}</th></tr></thead>
                   <tbody>
@@ -325,12 +325,12 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
           )}
         </section>
 
-        <section class="card">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+        <section class="card" data-testid="report-footer-actions">
+          <div class="report-actions">
             <button type="button" class="btn btn-secondary" onClick={exportJson}>{r.exportJson}</button>
             <button type="button" class="btn btn-secondary" onClick={onReset} data-testid="clear-data">{r.clearData}</button>
           </div>
-          <p class="small muted" style={{ marginTop: 12 }}>{r.localNote}</p>
+          <p class="small muted report-local-note">{r.localNote}</p>
         </section>
       </main>
     </>

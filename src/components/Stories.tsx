@@ -20,8 +20,23 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
   const st = d.stories;
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [holding, setHolding] = useState(false);
   const [status, setStatus] = useState('');
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const holdTimer = useRef<number | null>(null);
+  const didHold = useRef(false);
+
+  const clearHold = () => {
+    if (holdTimer.current !== null) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+    setHolding(false);
+  };
+
+  useEffect(() => () => {
+    if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
+  }, []);
 
   const go = (n: number) => setI(Math.max(0, Math.min(CARD_COUNT - 1, n)));
   const next = () => go(i + 1);
@@ -57,10 +72,35 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
           aria-roledescription="carousel"
           aria-label={st.label}
           style={{ ['--story-ms' as string]: STORY_MS + 'ms' }}
+          onContextMenu={(e: Event) => {
+            if (!isPoster && !(e.target as Element | null)?.closest('a, input, select')) e.preventDefault();
+          }}
+          onPointerDown={(e: PointerEvent) => {
+            if (isPoster) return;
+            if (e.button !== 0 && e.pointerType === 'mouse') return;
+            if ((e.target as Element | null)?.closest('button:not(.tap-zone), a, input, select')) return;
+            didHold.current = false;
+            if (holdTimer.current !== null) window.clearTimeout(holdTimer.current);
+            holdTimer.current = window.setTimeout(() => {
+              holdTimer.current = null;
+              didHold.current = true;
+              setHolding(true);
+            }, 140);
+          }}
+          onPointerUp={clearHold}
+          onPointerCancel={clearHold}
+          onPointerLeave={clearHold}
           onTouchStart={(e: TouchEvent) => { const t = e.touches[0]!; touch.current = { x: t.clientX, y: t.clientY }; }}
+          onTouchMove={(e: TouchEvent) => {
+            const start = touch.current;
+            if (!start) return;
+            const t = e.touches[0]!;
+            if (Math.hypot(t.clientX - start.x, t.clientY - start.y) > 12) clearHold();
+          }}
           onTouchEnd={(e: TouchEvent) => {
             const start = touch.current; touch.current = null;
-            if (!start) return;
+            clearHold();
+            if (!start || didHold.current) return;
             const t = e.changedTouches[0]!;
             const dx = t.clientX - start.x, dy = t.clientY - start.y;
             if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) next(); else prev(); }
@@ -69,7 +109,7 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
           <Contours />
           <div class="story-progress" aria-hidden="true">
             {Array.from({ length: CARD_COUNT }, (_, k) => (
-              <span key={k} class={k < i ? 'done' : k === i ? 'active' + (paused || isPoster ? ' paused' : '') : ''}>
+              <span key={k} class={k < i ? 'done' : k === i ? 'active' + (paused || holding || isPoster ? ' paused' : '') : ''}>
                 <i onAnimationEnd={() => { if (k === i && !isPoster) next(); }} />
               </span>
             ))}
@@ -93,8 +133,8 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
 
           {!isPoster && (
             <>
-              <button type="button" class="tap-zone left" aria-label={st.prev} onClick={prev} tabIndex={-1} />
-              <button type="button" class="tap-zone right" aria-label={st.next} onClick={next} tabIndex={-1} />
+              <button type="button" class="tap-zone left" aria-label={st.prev} onClick={() => { if (didHold.current) { didHold.current = false; return; } prev(); }} tabIndex={-1} />
+              <button type="button" class="tap-zone right" aria-label={st.next} onClick={() => { if (didHold.current) { didHold.current = false; return; } next(); }} tabIndex={-1} />
             </>
           )}
 
@@ -113,11 +153,11 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
 
           <div class="story-foot">
             <span class="st-note demo-tag">{data.demo ? st.demoTag : 'Health Wrapped'}</span>
-            <div style={{ display: 'flex', gap: 4 }}>
+            <div style={{ display: 'flex', gap: '4px' }}>
               <a href="#" onClick={(e: Event) => { e.preventDefault(); onOpenReport(); }} data-testid="skip-report">{st.skip}</a>
             </div>
           </div>
-          <p role="status" class="sr-only" style={{ position: 'absolute', left: -9999 }}>{status}</p>
+          <p role="status" class="sr-only" style={{ position: 'absolute', left: '-9999px' }}>{status}</p>
         </section>
       </div>
     </div>
@@ -130,13 +170,13 @@ function Cover({ s, lang }: { s: AnnualSummary; lang: Lang }) {
     <div class="story-fill" data-card="1">
       <div>
         <p class="st-kicker">{st.coverKicker}</p>
-        <h1 class="cover-title" style={{ marginTop: 8 }}>{st.coverBib}<em>{s.year}</em></h1>
+        <h1 class="cover-title" style={{ marginTop: '8px' }}>{st.coverBib}<em>{s.year}</em></h1>
       </div>
       <div class="bib">
         <span class="pin pin-tl" aria-hidden="true" /><span class="pin pin-tr" aria-hidden="true" />
         <div class="bib-head"><span>HEALTH WRAPPED</span><span>{s.year}</span></div>
         <div class="bib-num">{fmtInt(s.workouts, lang)}</div>
-        <p style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>{st.coverWorkouts}</p>
+        <p style={{ textAlign: 'center', fontFamily: 'var(--font-mono)', fontSize: '12px', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: '12px' }}>{st.coverWorkouts}</p>
         <div class="bib-stats">
           <div><b>{fmtHours(s.durationMin, lang)}</b><span>{st.coverHours}</span></div>
           <div><b>{fmtInt(s.activeDays, lang)}</b><span>{st.coverActiveDays}</span></div>
@@ -161,8 +201,8 @@ function BigNumber({ s, lang }: { s: AnnualSummary; lang: Lang }) {
         <p class="st-sub">{fill(st.bigWorkouts, { year: s.year })}</p>
       </div>
       <div>
-        <p class="st-title" style={{ fontSize: 24 }}>{fill(st.bigHours, { h: fmtHours(s.durationMin, lang) })}</p>
-        <p class="st-note" style={{ marginTop: 8 }}>{fill(st.bigAnalogy, { n: fmtDec(s.analogies.marathonsInTime, lang, 1) })}</p>
+        <p class="st-title" style={{ fontSize: '24px' }}>{fill(st.bigHours, { h: fmtHours(s.durationMin, lang) })}</p>
+        <p class="st-note" style={{ marginTop: '8px' }}>{fill(st.bigAnalogy, { n: fmtDec(s.analogies.marathonsInTime, lang, 1) })}</p>
         <p class="st-note">{fill(st.bigAnalogyAlt, { n: fmtDec(s.analogies.weekendsMoving, lang, 1) })}</p>
       </div>
     </div>
@@ -246,7 +286,7 @@ function Clock({ s, lang }: { s: AnnualSummary; lang: Lang }) {
       </div>
       <HourMatrix s={s} d={d} lang={lang} compact />
       <div class="stat-box">
-        <b style={{ fontSize: 24 }}>{st.clockClubs[s.timeClub]}</b>
+        <b style={{ fontSize: '24px' }}>{st.clockClubs[s.timeClub]}</b>
         <span>{fill(st.clockClubDetail, { p: s.timeClubShares[s.timeClub] })}</span>
       </div>
     </div>
@@ -314,7 +354,7 @@ const ATTRS = ['consistency', 'volume', 'variety', 'intensity'] as const;
 export function AttributeBars({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   const st = dictionaries[lang].stories;
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
+    <div style={{ display: 'grid', gap: '12px' }}>
       {ATTRS.map((k) => (
         <div class="attr" key={k}>
           <div class="attr-head"><span>{st.attributes[k]}</span><span class="num">{s.archetype.attributes[k]}</span></div>
@@ -331,7 +371,7 @@ function Archetype({ s, lang }: { s: AnnualSummary; lang: Lang }) {
     <div class="story-fill" data-card="8">
       <div>
         <p class="st-kicker">{st.archetypeKicker}</p>
-        <h2 class="st-big arch-name" style={{ marginTop: 8, color: 'var(--coral-soft)' }}>{st.archetypes[s.archetype.id].name}</h2>
+        <h2 class="st-big arch-name" style={{ marginTop: '8px', color: 'var(--coral-soft)' }}>{st.archetypes[s.archetype.id].name}</h2>
         <p class="st-sub">{archetypeReason(s, lang)}</p>
       </div>
       <AttributeBars s={s} lang={lang} />

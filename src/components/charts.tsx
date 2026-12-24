@@ -73,7 +73,7 @@ export function YearHeatmap({ s, d, lang, onPick, selected }: { s: AnnualSummary
   void first;
   return (
     <div class="heat-scroll">
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={d.report.heatmapTitle} style={{ display: 'block', minWidth: W }}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={d.report.heatmapTitle} style={{ display: 'block', minWidth: W + 'px' }}>
         {monthLabels.map((m) => <text key={m.label} x={m.x} y={11} font-size="12" fill="var(--muted)">{m.label}</text>)}
         {[0, 2, 4].map((wd) => <text key={wd} x={0} y={top + wd * (cell + gap) + 10} font-size="12" fill="var(--muted)">{d.weekdaysShort[wd]}</text>)}
         {s.heatmap.map((h, i) => {
@@ -132,22 +132,22 @@ export function HourMatrix({ s, d, lang, compact = false }: { s: AnnualSummary; 
       <table style={{ borderCollapse: 'separate', borderSpacing: compact ? '2px' : '3px', width: '100%', tableLayout: 'fixed' }} aria-label={compact ? d.stories.clockMatrix : d.report.matrixTitle}>
         <thead>
           <tr>
-            <th scope="col"><span class="sr-only" style={{ position: 'absolute', left: -9999 }}>{d.report.matrixTitle}</span></th>
+            <th scope="col"><span class="sr-only" style={{ position: 'absolute', left: '-9999px' }}>{d.report.matrixTitle}</span></th>
             {hours.map((h) => (
-              <th key={h} scope="col" style={{ fontSize: 12, fontWeight: 500, color: dark ? 'rgba(245,242,235,0.7)' : 'var(--muted)', textAlign: 'center' }}>{(compact ? h % 3 === 0 : h % 6 === 0) ? h : ''}</th>
+              <th key={h} scope="col" style={{ fontSize: '12px', fontWeight: 500, color: dark ? 'rgba(245,242,235,0.7)' : 'var(--muted)', textAlign: 'center' }}>{(compact ? h % 3 === 0 : h % 6 === 0) ? h : ''}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {s.hourWeekday.map((row, wd) => (
             <tr key={wd}>
-              <th scope="row" style={{ fontSize: 12, fontWeight: 500, textAlign: 'left', width: 32, color: dark ? 'rgba(245,242,235,0.8)' : 'var(--muted)' }}>{d.weekdaysShort[wd]}</th>
+              <th scope="row" style={{ fontSize: '12px', fontWeight: 500, textAlign: 'left', width: '32px', color: dark ? 'rgba(245,242,235,0.8)' : 'var(--muted)' }}>{d.weekdaysShort[wd]}</th>
               {hours.map((h) => {
                 const v = val(wd, h);
                 const label = fill(d.report.matrixCell, { day: d.weekdaysLong[wd]!, hour: String(h), n: v });
                 return (
                   <td key={h} title={label} aria-label={label} style={{
-                    height: compact ? 18 : 22, borderRadius: 3,
+                    height: compact ? '18px' : '22px', borderRadius: '3px',
                     background: v === 0 ? empty : '#E04A2F',
                     opacity: v === 0 ? 1 : 0.35 + 0.65 * (v / cmax),
                   }} />

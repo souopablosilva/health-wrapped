@@ -33,8 +33,8 @@ export function PrivacyDialog({ lang, open, onClose }: { lang: Lang; open: boole
   return (
     <dialog ref={ref} class="modal" onClose={onClose} aria-labelledby="privacy-title">
       <h2 id="privacy-title" class="h3">{d.privacy.title}</h2>
-      <p style={{ marginTop: 12 }}>{d.privacy.text}</p>
-      <div style={{ marginTop: 20 }}><button type="button" class="btn btn-primary" onClick={onClose}>{d.privacy.close}</button></div>
+      <p style={{ marginTop: '12px' }}>{d.privacy.text}</p>
+      <div style={{ marginTop: '20px' }}><button type="button" class="btn btn-primary" onClick={onClose}>{d.privacy.close}</button></div>
     </dialog>
   );
 }

@@ -234,6 +234,9 @@
   .log-controls { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); margin-bottom: 12px; }
   @media (min-width: 640px) { .log-controls { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } }
   .pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .report-actions { display: flex; flex-direction: column; gap: var(--s3); }
+  @media (min-width: 640px) { .report-actions { flex-direction: row; flex-wrap: wrap; } }
+  .report-local-note { margin-top: var(--s3); }
 
   dialog.modal { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; max-width: 520px; width: calc(100% - 32px); background: var(--surface); color: var(--text); }
   dialog.modal::backdrop { background: rgb(17 19 23 / 0.6); }
@@ -245,7 +248,7 @@
     position: relative; width: 100%; height: 100dvh; overflow: hidden;
     background: var(--obsidian); color: var(--paper);
     display: flex; flex-direction: column;
-    touch-action: pan-y; user-select: none;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   .story.paper { background: var(--paper); color: var(--obsidian); }
   @media (min-width: 640px) {

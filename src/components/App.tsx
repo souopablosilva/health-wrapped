@@ -219,15 +219,15 @@ function Landing({ lang, onPick, onDemo, onFile }: { lang: Lang; onPick: () => v
   const l = d.landing;
   const [over, setOver] = useState(false);
   return (
-    <div class="stack" style={{ paddingTop: 16 }}>
+    <div class="stack" style={{ paddingTop: '16px' }}>
       <div class="landing-grid">
-        <div class="stack" style={{ gap: 16 }}>
+        <div class="stack" style={{ gap: '16px' }}>
           <p class="kicker" style={{ color: 'var(--accent)' }}>{l.eyebrow}</p>
           <h1 class="h1 display">{l.title1}<br /><span style={{ color: 'var(--accent)' }}>{l.title2}</span></h1>
           <p class="lead" style={{ maxWidth: '60ch' }}>{l.lead}</p>
           <div><span class="badge" data-testid="privacy-badge"><span class="badge-dot" aria-hidden="true" />{l.privacyBadge}</span></div>
         </div>
-        <div class="stack" style={{ gap: 16 }}>
+        <div class="stack" style={{ gap: '16px' }}>
           <div
             class={'drop' + (over ? ' is-over' : '')}
             data-testid="dropzone"
@@ -245,13 +245,13 @@ function Landing({ lang, onPick, onDemo, onFile }: { lang: Lang; onPick: () => v
           <details class="how">
             <summary>{l.howTitle}</summary>
             <ol>{l.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <p class="small muted" style={{ marginTop: 12 }}>{l.howNote}</p>
+            <p class="small muted" style={{ marginTop: '12px' }}>{l.howNote}</p>
           </details>
         </div>
       </div>
-      <div class="features" style={{ marginTop: 32 }}>
+      <div class="features" style={{ marginTop: '32px' }}>
         {l.features.map((f) => (
-          <div class="feature" key={f.title}><h2 class="h3">{f.title}</h2><p class="muted" style={{ marginTop: 4 }}>{f.text}</p></div>
+          <div class="feature" key={f.title}><h2 class="h3">{f.title}</h2><p class="muted" style={{ marginTop: '4px' }}>{f.text}</p></div>
         ))}
       </div>
     </div>
@@ -261,7 +261,7 @@ function Landing({ lang, onPick, onDemo, onFile }: { lang: Lang; onPick: () => v
 function Resume({ data, lang, onStories, onReport, onReset, onPick }: { data: WrappedData; lang: Lang; onStories: () => void; onReport: () => void; onReset: () => void; onPick: () => void }) {
   const d = dictionaries[lang];
   return (
-    <div class="center-panel card stack" style={{ gap: 16 }}>
+    <div class="center-panel card stack" style={{ gap: '16px' }}>
       {data.demo && <p class="small muted">{d.demoBanner}</p>}
       <h1 class="h2">{d.brand}</h1>
       <button type="button" class="btn btn-primary" onClick={onStories}>{d.nav.stories}</button>
@@ -276,7 +276,7 @@ function Loading({ progress, lang, onCancel }: { progress: Progress | null; lang
   const l = d.loading;
   const pct = progress?.percent ?? 0;
   return (
-    <div class="center-panel card stack" role="status" aria-live="polite" style={{ gap: 16 }} data-testid="loading">
+    <div class="center-panel card stack" role="status" aria-live="polite" style={{ gap: '16px' }} data-testid="loading">
       <h1 class="h2">{l.title}</h1>
       <p>{l.phases[progress?.phase ?? 'unzip']}</p>
       <div class="progress" role="progressbar" aria-label={l.progressLabel} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{ width: pct + '%' }} /></div>
@@ -291,10 +291,10 @@ function Loading({ progress, lang, onCancel }: { progress: Progress | null; lang
 function ErrorPanel({ code, lang, onRetry, onDemo }: { code: UiError; lang: Lang; onRetry: () => void; onDemo: () => void }) {
   const d = dictionaries[lang];
   return (
-    <div class="center-panel stack" style={{ gap: 16 }} data-testid="error">
+    <div class="center-panel stack" style={{ gap: '16px' }} data-testid="error">
       <div class="alert" role="alert">
         <h1 class="h3">{d.errors.title}</h1>
-        <p style={{ marginTop: 8 }}>{d.errors[code]}</p>
+        <p style={{ marginTop: '8px' }}>{d.errors[code]}</p>
       </div>
       <button type="button" class="btn btn-primary" onClick={onRetry}>{d.errors.retry}</button>
       <button type="button" class="btn btn-secondary" onClick={onDemo}>{d.errors.demo}</button>
