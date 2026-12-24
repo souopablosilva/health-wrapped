@@ -4,6 +4,8 @@
 
 Retrospectiva anual dos seus treinos do Apple Saúde: 10 stories verticais 9:16, um pôster 1080×1920 para compartilhar (PNG) e um relatório anual completo. Tudo roda no seu navegador. Seu arquivo exportado nunca é enviado para um servidor.
 
+> **Requisito:** este app depende da **exportação manual dos dados do Apple Saúde** (o arquivo `.zip` ou o `exportar.xml` gerado no app Saúde do iPhone). Não há login, sincronização automática nem integração direta com Apple Saúde, Apple Watch ou Fitness+. Quer testar antes? Use **Ver demonstração** para navegar com dados fictícios.
+
 ![Página inicial com dados fictícios de demonstração](docs/screenshots/landing-1280.png)
 
 ## O que tem

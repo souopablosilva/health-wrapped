@@ -4,6 +4,8 @@
 
 A year-in-review for your Apple Health workouts: 10 vertical 9:16 Stories, a shareable 1080×1920 poster (PNG), and a full annual report. Everything runs in your browser. Your export file is never uploaded.
 
+> **Requirement:** This app depends on a manual **Apple Health data export** (the `.zip` file or `export.xml` from the iPhone Health app). There is no login, automatic sync, or live connection to Apple Health, Apple Watch, or Fitness+. Want to preview it first? Click **Try demo** to explore fictional data.
+
 ![Landing page with fictional demo data](docs/screenshots/landing-1280.png)
 
 ## Features
