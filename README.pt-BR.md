@@ -45,6 +45,18 @@ Veja [PRIVACY.md](PRIVACY.md).
 
 Detalhes: [docs/arquitetura.md](docs/arquitetura.md).
 
+## Rodar localmente com Docker
+
+Jeito recomendado para testar o app sem instalar Node.js no seu computador:
+
+```bash
+git clone https://github.com/souopablosilva/health-wrapped.git
+cd health-wrapped
+docker compose up --build
+```
+
+Abra `http://localhost:8080` no navegador. Clique em **Ver demonstração** (dados fictícios) ou escolha o `.zip` do Apple Saúde. Para parar, pressione `Ctrl+C` (ou rode `docker compose down`).
+
 ## Desenvolvimento
 
 Precisa de Node.js 22 ou mais recente.

@@ -35,3 +35,29 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke-test Docker container
+        run: |
+          docker compose up --build -d
+          trap 'docker compose down -v' EXIT
+          for i in $(seq 1 15); do
+            if curl -sfI http://localhost:8080/ >/dev/null; then break; fi
+            sleep 1
+          done
+          HEADERS=$(curl -sfI http://localhost:8080/)
+          echo "$HEADERS"
+          echo "$HEADERS" | grep -qi "connect-src 'none'"
+          BODY=$(curl -sf http://localhost:8080/)
+          echo "$BODY" | grep -q "Health Wrapped"
+          JS_PATH=$(echo "$BODY" | grep -oE '/_astro/[^"]+\.js' | head -n 1)
+          test -n "$JS_PATH"
+          echo "Checking asset: $JS_PATH"
+          JS_HEADERS=$(curl -sfI "http://localhost:8080${JS_PATH}")
+          echo "$JS_HEADERS"
+          echo "$JS_HEADERS" | grep -qi "content-type:.*javascript"
+          echo "$JS_HEADERS" | grep -qi "connect-src 'none'"
