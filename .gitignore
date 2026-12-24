@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+tests/fixtures/generated/
+*.zip
+export.xml
+exportar.xml
+apple_health_export/
+.DS_Store
+.env

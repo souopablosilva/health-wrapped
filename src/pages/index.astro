@@ -1,0 +1,25 @@
+---
+import App from '../components/App';
+import '../styles/global.css';
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; worker-src 'self' blob:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#F5F2EB" />
+    <title>Health Wrapped · Sua retrospectiva do Apple Saúde</title>
+    <meta name="description" content="Retrospectiva anual dos seus treinos do Apple Saúde. Tudo roda no seu navegador, sem upload." />
+    <link rel="icon" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} type="image/svg+xml" />
+  </head>
+  <body>
+    <App client:only="preact" />
+    <noscript>Health Wrapped precisa de JavaScript para ler seu arquivo no navegador. / Health Wrapped needs JavaScript to read your file in the browser.</noscript>
+  </body>
+</html>
