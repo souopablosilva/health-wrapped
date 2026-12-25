@@ -208,3 +208,46 @@ test('demo deep link, keyboard, and no horizontal overflow at 320px', async ({ p
   expect(net.external).toEqual([]);
   expect(net.errors).toEqual([]);
 });
+
+test('export guide modal: opens from landing, translates, closes with Esc and backdrop, fits 320-1280 px', async ({ page }) => {
+  const net = watch(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/?lang=pt');
+  const trigger = page.getByTestId('how-export-trigger');
+  await expect(trigger).toBeVisible();
+  await expect(trigger).toContainText('Veja como exportar');
+  await noOverflow(page);
+
+  await trigger.click();
+  const dlg = page.getByTestId('export-guide-dialog');
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('.export-step')).toHaveCount(4);
+  await noOverflow(page);
+
+  // Close with Escape
+  await page.keyboard.press('Escape');
+  await expect(dlg).toBeHidden();
+
+  // Reopen and close via close button
+  await trigger.click();
+  await expect(dlg).toBeVisible();
+  await page.getByTestId('export-guide-close').click();
+  await expect(dlg).toBeHidden();
+
+  // Reopen and close via backdrop click
+  await trigger.click();
+  await expect(dlg).toBeVisible();
+  await page.mouse.click(4, 4);
+  await expect(dlg).toBeHidden();
+
+  // Switch to EN and verify translation
+  await page.getByRole('banner').getByTestId('lang-en').click();
+  await expect(trigger).toContainText('See how to export');
+  await trigger.click();
+  await expect(dlg).toContainText('How to export from Apple Health');
+  await expect(dlg.locator('.export-step')).toHaveCount(4);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await noOverflow(page);
+  expect(net.external).toEqual([]);
+  expect(net.errors).toEqual([]);
+});

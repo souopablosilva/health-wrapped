@@ -5,7 +5,7 @@ import { readUrl, writeUrl, type UrlState } from '../state/url';
 import { buildDemoData } from '../data/demo';
 import type { ErrorCode, Progress } from '../parser/pipeline';
 import type { WorkerResponse } from '../parser/worker';
-import { Footer, LangSwitch, Logo, PrivacyDialog } from './common';
+import { ExportGuideDialog, Footer, LangSwitch, Logo, PrivacyDialog } from './common';
 import { Stories } from './Stories';
 import { Report } from './Report';
 
@@ -19,6 +19,7 @@ export default function App() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [error, setError] = useState<UiError | null>(null);
   const [privacy, setPrivacy] = useState(false);
+  const [exportGuide, setExportGuide] = useState(false);
   const workerRef = useRef<Worker | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const demoCache = useRef<WrappedData | null>(null);
@@ -205,16 +206,17 @@ export default function App() {
         ) : data && summary && view === 'home' ? (
           <Resume data={data} lang={url.lang} onStories={() => navigate({ view: 'stories', year: summary.year, demo: data.demo })} onReport={() => navigate({ view: 'report', year: summary.year, demo: data.demo })} onReset={reset} onPick={pickFile} />
         ) : (
-          <Landing lang={url.lang} onPick={pickFile} onDemo={startDemo} onFile={handleFile} />
+          <Landing lang={url.lang} onPick={pickFile} onDemo={startDemo} onFile={handleFile} onHowExport={() => setExportGuide(true)} />
         )}
       </main>
       <Footer lang={url.lang} onLang={(l) => navigate({ lang: l }, 'replace')} onPrivacy={() => setPrivacy(true)} />
       <PrivacyDialog lang={url.lang} open={privacy} onClose={() => setPrivacy(false)} />
+      <ExportGuideDialog lang={url.lang} open={exportGuide} onClose={() => setExportGuide(false)} onPick={pickFile} />
     </>
   );
 }
 
-function Landing({ lang, onPick, onDemo, onFile }: { lang: Lang; onPick: () => void; onDemo: () => void; onFile: (f: File) => void }) {
+function Landing({ lang, onPick, onDemo, onFile, onHowExport }: { lang: Lang; onPick: () => void; onDemo: () => void; onFile: (f: File) => void; onHowExport: () => void }) {
   const d = dictionaries[lang];
   const l = d.landing;
   const [over, setOver] = useState(false);
@@ -242,11 +244,24 @@ function Landing({ lang, onPick, onDemo, onFile }: { lang: Lang; onPick: () => v
             <button type="button" class="btn btn-secondary btn-block" onClick={onDemo} data-testid="demo-cta">{l.demo}</button>
             <p class="small muted">{l.demoNote}</p>
           </div>
-          <details class="how">
-            <summary>{l.howTitle}</summary>
-            <ol>{l.steps.map((s) => <li key={s}>{s}</li>)}</ol>
-            <p class="small muted" style={{ marginTop: '12px' }}>{l.howNote}</p>
-          </details>
+          <button type="button" class="how-trigger" onClick={onHowExport} data-testid="how-export-trigger">
+            <span class="how-trigger-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.6 9.5a2.4 2.4 0 1 1 3.7 2c-.8.5-1.3 1-1.3 2" />
+                <circle cx="12" cy="16.8" r="0.6" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+            <span class="how-trigger-copy">
+              <span class="how-trigger-title">{l.howCta}</span>
+              <span class="small muted">{l.howHint}</span>
+            </span>
+            <span class="how-trigger-chevron" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
+            </span>
+          </button>
         </div>
       </div>
       <div class="features" style={{ marginTop: '32px' }}>

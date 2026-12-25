@@ -154,12 +154,23 @@
   }
   .drop.is-over { border-color: var(--accent); background: color-mix(in srgb, var(--coral) 8%, var(--surface)); }
   .drop-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; }
-  details.how { border-top: 1px solid var(--border); padding-top: 16px; }
-  details.how summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; }
-  details.how summary::-webkit-details-marker { display: none; }
-  details.how summary::after { content: ''; width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-right: 6px; transition: transform 120ms; }
-  details.how[open] summary::after { transform: rotate(-135deg); }
-  details.how ol { margin: 8px 0 0; padding-left: 24px; display: grid; gap: 8px; }
+  .how-trigger {
+    width: 100%; min-height: 56px; padding: var(--s3) var(--s4);
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    background: var(--surface); color: var(--text);
+    display: flex; align-items: center; gap: var(--s3); text-align: left; cursor: pointer;
+    transition: border-color 120ms, background-color 120ms, transform 80ms;
+  }
+  .how-trigger:hover { border-color: var(--accent); background: color-mix(in srgb, var(--coral) 5%, var(--surface)); }
+  .how-trigger:active { transform: translateY(1px); }
+  .how-trigger-icon {
+    width: 36px; height: 36px; border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--coral) 12%, var(--surface)); color: var(--accent);
+    display: inline-grid; place-items: center; flex: none;
+  }
+  .how-trigger-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .how-trigger-title { font-weight: 600; font-size: 16px; line-height: 1.25; }
+  .how-trigger-chevron { color: var(--muted); flex: none; display: inline-grid; place-items: center; }
   .features { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 1024px) { .features { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   .feature { border-top: 3px solid var(--coral); padding-top: 12px; }
@@ -239,8 +250,37 @@
   @media (min-width: 640px) { .report-actions { flex-direction: row; flex-wrap: wrap; } }
   .report-local-note { margin-top: var(--s3); }
 
-  dialog.modal { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; max-width: 520px; width: calc(100% - 32px); background: var(--surface); color: var(--text); }
+  dialog.modal {
+    margin: auto; border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: var(--s4); max-width: 520px; width: calc(100% - 32px);
+    max-height: calc(100dvh - 32px); overflow-y: auto;
+    background: var(--surface); color: var(--text);
+    box-shadow: 0 24px 64px rgb(17 19 23 / 0.28);
+  }
+  @media (min-width: 640px) { dialog.modal { padding: var(--s5); } }
   dialog.modal::backdrop { background: rgb(17 19 23 / 0.6); }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
+  .modal-sub { margin-top: var(--s1); }
+  .export-steps { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: 6px; }
+  .export-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+  @media (min-width: 640px) { .export-steps { margin-top: var(--s4); gap: var(--s3); } .export-step { padding: var(--s3) var(--s4); } }
+  .export-step-num {
+    width: 28px; height: 28px; border-radius: var(--radius-pill);
+    background: var(--accent-fill); color: var(--on-accent);
+    font-family: var(--font-display); font-weight: 700; font-size: 14px;
+    display: inline-grid; place-items: center; flex: none;
+  }
+  .export-step-copy { display: grid; gap: 2px; min-width: 0; }
+  .export-step-title { font-weight: 600; font-size: 16px; line-height: 1.25; }
+  .export-tip { margin-top: var(--s2); border-left: 4px solid var(--slate); background: color-mix(in srgb, var(--slate) 8%, var(--surface)); border-radius: 6px; padding: 8px 12px; display: grid; gap: 2px; }
+  @media (min-width: 640px) { .export-tip { margin-top: var(--s4); padding: var(--s3); } }
+  .export-tip-title { font-weight: 600; font-size: 14px; color: var(--text); }
+  .modal-actions { margin-top: var(--s3); display: flex; flex-direction: column; gap: 6px; }
+  @media (min-width: 640px) {
+    .modal-actions { margin-top: var(--s5); flex-direction: row; }
+    .modal-actions .btn-primary { flex: 1; white-space: nowrap; }
+    .modal-actions .btn-secondary { width: auto; flex: none; min-width: 112px; }
+  }
 
   /* Stories */
   .stories-page { background: #0b0c0f; color: var(--paper); min-height: 100dvh; display: flex; flex-direction: column; }
