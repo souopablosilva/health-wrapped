@@ -253,33 +253,58 @@
   dialog.modal {
     margin: auto; border: 1px solid var(--border); border-radius: var(--radius-lg);
     padding: var(--s4); max-width: 520px; width: calc(100% - 32px);
-    max-height: calc(100dvh - 32px); overflow-y: auto;
+    max-height: calc(100dvh - 24px); overflow-y: auto;
     background: var(--surface); color: var(--text);
     box-shadow: 0 24px 64px rgb(17 19 23 / 0.28);
   }
-  @media (min-width: 640px) { dialog.modal { padding: var(--s5); } }
-  dialog.modal::backdrop { background: rgb(17 19 23 / 0.6); }
+  dialog.modal.modal-export { max-width: 440px; }
+  @media (min-width: 720px) {
+    dialog.modal { padding: var(--s5); }
+    dialog.modal.modal-export { max-width: 720px; }
+  }
+  dialog.modal::backdrop { background: rgb(17 19 23 / 0.62); }
   .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
   .modal-sub { margin-top: var(--s1); }
-  .export-steps { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: 6px; }
-  .export-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
-  @media (min-width: 640px) { .export-steps { margin-top: var(--s4); gap: var(--s3); } .export-step { padding: var(--s3) var(--s4); } }
-  .export-step-num {
-    width: 28px; height: 28px; border-radius: var(--radius-pill);
-    background: var(--accent-fill); color: var(--on-accent);
-    font-family: var(--font-display); font-weight: 700; font-size: 14px;
-    display: inline-grid; place-items: center; flex: none;
+  .export-body { display: grid; gap: 10px; margin-top: 10px; align-items: center; }
+  @media (min-width: 720px) {
+    .export-body { grid-template-columns: 260px minmax(0, 1fr); gap: var(--s5); margin-top: var(--s4); }
+    .export-panel { gap: var(--s3); }
   }
-  .export-step-copy { display: grid; gap: 2px; min-width: 0; }
-  .export-step-title { font-weight: 600; font-size: 16px; line-height: 1.25; }
-  .export-tip { margin-top: var(--s2); border-left: 4px solid var(--slate); background: color-mix(in srgb, var(--slate) 8%, var(--surface)); border-radius: 6px; padding: 8px 12px; display: grid; gap: 2px; }
-  @media (min-width: 640px) { .export-tip { margin-top: var(--s4); padding: var(--s3); } }
-  .export-tip-title { font-weight: 600; font-size: 14px; color: var(--text); }
-  .modal-actions { margin-top: var(--s3); display: flex; flex-direction: column; gap: 6px; }
-  @media (min-width: 640px) {
-    .modal-actions { margin-top: var(--s5); flex-direction: row; }
-    .modal-actions .btn-primary { flex: 1; white-space: nowrap; }
-    .modal-actions .btn-secondary { width: auto; flex: none; min-width: 112px; }
+  .export-visual {
+    display: grid; place-items: center;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 10px 8px;
+    touch-action: pan-y;
+  }
+  .export-phone-svg { width: 100%; max-width: 174px; height: auto; display: block; filter: drop-shadow(0 12px 24px rgb(17 19 23 / 0.18)); }
+  @media (min-width: 720px) {
+    .export-visual { padding: 18px 16px; }
+    .export-phone-svg { max-width: 220px; }
+  }
+  .export-panel { display: grid; gap: 10px; }
+  .export-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+  .export-tab {
+    min-height: 44px; border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    font-family: var(--font-display); font-weight: 700; font-size: 16px;
+    cursor: pointer;
+  }
+  .export-tab:hover { border-color: var(--accent-fill); }
+  .export-tab.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+  .export-copy { display: grid; gap: 4px; min-height: 76px; align-content: start; }
+  .export-counter { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--coral-deep); font-weight: 500; }
+  .export-step-heading { font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .export-step-desc { font-size: 16px; line-height: 1.4; }
+  .export-tip-inline { border-left: 3px solid var(--slate); padding-left: 10px; line-height: 1.35; }
+  .export-nav { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s2); align-items: center; }
+  .export-nav .btn { min-height: 48px; white-space: nowrap; }
+  .export-nav .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  @media (prefers-reduced-motion: no-preference) {
+    .tap-ring { animation: tap-pulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  }
+  @keyframes tap-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
   }
 
   /* Stories */
