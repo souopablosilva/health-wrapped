@@ -64,6 +64,19 @@ const KEEP_RECORDS = new Set([
   'HKQuantityTypeIdentifierDistanceWalkingRunning',
 ]);
 
+const DETACH_ENC = new TextEncoder();
+const DETACH_DEC = new TextDecoder();
+
+/**
+ * Copies a string into a standalone backing store so short retained fields
+ * (workout metadata, Map keys, unparsed tail) never pin a giant XML chunk
+ * via V8 SlicedStrings or WebKit JSC substrings.
+ */
+export function detachString(s: string): string {
+  if (s.length === 0) return '';
+  return DETACH_DEC.decode(DETACH_ENC.encode(s));
+}
+
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 export function decodeEntities(s: string): string {
@@ -211,13 +224,26 @@ export class HealthXmlScanner {
         if (buf.length - lt > 1_000_000) pos = buf.length;
         break;
       }
+      // Zero-allocation fast path for the ~95% of <Record> tags we skip (heart rate, etc.).
+      if (!this.workout && buf.startsWith('<Record type="', lt)) {
+        const valStart = lt + 14;
+        const keep =
+          buf.startsWith('HKQuantityTypeIdentifierStepCount"', valStart) ||
+          buf.startsWith('HKQuantityTypeIdentifierDistanceWalkingRunning"', valStart);
+        if (!keep) {
+          this.stats.recordsScanned++;
+          pos = end + 1;
+          continue;
+        }
+      }
       const name = tagName(buf, lt, end);
       const closing = buf[lt + 1] === '/';
       const selfClosing = buf[end - 1] === '/';
       pos = end + 1;
       this.handleTag(name, closing, selfClosing, buf.slice(lt, end + 1));
     }
-    this.buf = buf.slice(pos);
+    const tail = buf.slice(pos);
+    this.buf = tail.length > 0 && tail.length < 4096 ? detachString(tail) : tail;
     buf = '';
   }
 
@@ -245,7 +271,7 @@ export class HealthXmlScanner {
         return;
       case 'ExportDate': {
         const a = parseAttributes(raw);
-        if (a.value) this.sink.onExportDate?.(a.value);
+        if (a.value) this.sink.onExportDate?.(detachString(a.value));
         return;
       }
       case 'Record': {
@@ -280,7 +306,7 @@ export class HealthXmlScanner {
         if (date.length !== 10) return;
         const energyUnit = a.activeEnergyBurnedUnit;
         this.sink.onActivitySummary({
-          date,
+          date: detachString(date),
           activeEnergy: toKcal(num(a.activeEnergyBurned), energyUnit),
           activeEnergyGoal: toKcal(num(a.activeEnergyBurnedGoal), energyUnit),
           exerciseMin: toMinutes(num(a.appleExerciseTime), 'min'),
@@ -315,13 +341,13 @@ export class HealthXmlScanner {
     const metaText = Object.keys(w.meta).join(' ') + ' ' + Object.values(w.meta).join(' ');
     const fitnessPlus = /fitness\s*\+|fitnessplus/i.test(metaText) || /fitness\+/i.test(a.sourceName ?? '');
     this.sink.onWorkout({
-      activityType: a.workoutActivityType ?? 'HKWorkoutActivityTypeOther',
-      sourceName: a.sourceName ?? '',
-      device: a.device ?? '',
-      startDate: a.startDate,
-      endDate: a.endDate,
+      activityType: detachString(a.workoutActivityType ?? 'HKWorkoutActivityTypeOther'),
+      sourceName: detachString(a.sourceName ?? ''),
+      device: detachString(a.device ?? ''),
+      startDate: detachString(a.startDate),
+      endDate: detachString(a.endDate),
       duration: toMinutes(num(a.duration), a.durationUnit),
-      durationUnit: a.durationUnit ?? 'min',
+      durationUnit: detachString(a.durationUnit ?? 'min'),
       energyKcal: energy,
       distanceKm: distance,
       avgHeartRate: hr,

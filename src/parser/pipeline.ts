@@ -58,11 +58,25 @@ function checkAbort(o: ParseOptions) {
 
 const yieldToLoop = () => new Promise<void>((r) => setTimeout(r, 0));
 
+// 256 KB keeps peak memory low on iOS Safari (blob.stream() can return the whole
+// 45+ MB archive in a single chunk, stalling progress at 0% and spiking RAM).
+const READ_CHUNK = 256 * 1024;
+const PROGRESS_BYTES = 512 * 1024;
+const PROGRESS_MS = 120;
+
+async function* readBlobChunks(blob: Blob, o: ParseOptions): AsyncGenerator<Uint8Array> {
+  for (let offset = 0; offset < blob.size; offset += READ_CHUNK) {
+    checkAbort(o);
+    const ab = await blob.slice(offset, Math.min(blob.size, offset + READ_CHUNK)).arrayBuffer();
+    yield new Uint8Array(ab);
+  }
+}
+
 /** Parses a .zip Blob by streaming its bytes. */
 export async function parseZipBlob(blob: Blob, o: ParseOptions): Promise<WrappedData> {
   const total = blob.size;
   if (total === 0) throw new ParseError('empty-zip');
-  const reader = blob.stream().getReader();
+
 
   let collector: Collector | null = null;
   let chosenName = '';
@@ -123,14 +137,9 @@ export async function parseZipBlob(blob: Blob, o: ParseOptions): Promise<Wrapped
   unzip.register(UnzipInflate);
   unzip.register(UnzipPassThrough);
 
-  let lastReport = 0;
-  for (;;) {
-    checkAbort(o);
-    const { done, value } = await reader.read();
-    if (done) {
-      try { unzip.push(new Uint8Array(0), true); } catch (e) { zipError = e; }
-      break;
-    }
+  let lastReportBytes = 0;
+  let lastReportAt = 0;
+  for await (const value of readBlobChunks(blob, o)) {
     if (!headerChecked) {
       headerChecked = true;
       if (!(value.length >= 2 && value[0] === 0x50 && value[1] === 0x4b)) throw new ParseError('wrong-type');
@@ -138,15 +147,20 @@ export async function parseZipBlob(blob: Blob, o: ParseOptions): Promise<Wrapped
     bytesRead += value.length;
     try { unzip.push(value, false); } catch (e) { zipError = e; }
     if (zipError) break;
-    if (bytesRead - lastReport > 2_000_000) {
-      lastReport = bytesRead;
+    const now = Date.now();
+    if (lastReportAt === 0 || bytesRead - lastReportBytes >= PROGRESS_BYTES || now - lastReportAt >= PROGRESS_MS) {
+      lastReportBytes = bytesRead;
+      lastReportAt = now;
       const c = collector as Collector | null;
       o.onProgress?.({
-        phase: 'scan', percent: Math.min(99, Math.round((bytesRead / total) * 100)), bytesRead, totalBytes: total,
+        phase: c ? 'scan' : 'unzip', percent: Math.min(99, Math.round((bytesRead / total) * 100)), bytesRead, totalBytes: total,
         recordsScanned: c ? c.scanner.stats.recordsScanned : 0, workoutsFound: c ? c.workouts.length : 0,
       });
       await yieldToLoop();
     }
+  }
+  if (!zipError) {
+    try { unzip.push(new Uint8Array(0), true); } catch (e) { zipError = e; }
   }
   if (zipError) {
     if (!collector) throw new ParseError('corrupt-zip');
@@ -160,17 +174,14 @@ export async function parseZipBlob(blob: Blob, o: ParseOptions): Promise<Wrapped
 /** Parses a plain .xml export Blob by streaming. */
 export async function parseXmlBlob(blob: Blob, o: ParseOptions): Promise<WrappedData> {
   if (blob.size === 0) throw new ParseError('empty-zip');
-  const reader = blob.stream().getReader();
   const c = new Collector();
   let bytesRead = 0;
   let checked = false;
   const headDecoder = new TextDecoder('utf-8');
   let head = '';
-  let lastReport = 0;
-  for (;;) {
-    checkAbort(o);
-    const { done, value } = await reader.read();
-    if (done) { c.scanner.end(); break; }
+  let lastReportBytes = 0;
+  let lastReportAt = 0;
+  for await (const value of readBlobChunks(blob, o)) {
     if (!checked) {
       head += headDecoder.decode(value, { stream: true });
       if (head.length >= 4096) {
@@ -180,12 +191,15 @@ export async function parseXmlBlob(blob: Blob, o: ParseOptions): Promise<Wrapped
     }
     c.scanner.pushBytes(value);
     bytesRead += value.length;
-    if (bytesRead - lastReport > 2_000_000) {
-      lastReport = bytesRead;
+    const now = Date.now();
+    if (lastReportAt === 0 || bytesRead - lastReportBytes >= PROGRESS_BYTES || now - lastReportAt >= PROGRESS_MS) {
+      lastReportBytes = bytesRead;
+      lastReportAt = now;
       o.onProgress?.({ phase: 'scan', percent: Math.min(99, Math.round((bytesRead / blob.size) * 100)), bytesRead, totalBytes: blob.size, recordsScanned: c.scanner.stats.recordsScanned, workoutsFound: c.workouts.length });
       await yieldToLoop();
     }
   }
+  c.scanner.end();
   if (!checked && !HealthXmlScanner.looksLikeHealthExport(head)) throw new ParseError('no-health-xml');
   return finish(c, o, { fileName: o.fileName, xmlEntryName: o.fileName, xmlBytes: bytesRead, ignoredClinicalFiles: [] });
 }

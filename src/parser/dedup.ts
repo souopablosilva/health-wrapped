@@ -3,7 +3,7 @@
  * summaries, and step/distance source selection.
  */
 import type { ModalityId, OverlapPair, SourceCoverage, StepSummary, WorkoutItem } from '../types/health';
-import { parseHealthTimestamp, type RawActivitySummary, type RawQuantity, type RawWorkout } from './streaming-xml';
+import { detachString, parseHealthTimestamp, type RawActivitySummary, type RawQuantity, type RawWorkout } from './streaming-xml';
 
 export function modalityOf(activityType: string): ModalityId {
   const t = activityType.replace('HKWorkoutActivityType', '');
@@ -244,8 +244,10 @@ type DailyBySource = Map<string, Map<string, number>>;
 
 export function addQuantity(store: DailyBySource, q: RawQuantity): void {
   let m = store.get(q.sourceName);
-  if (!m) { m = new Map(); store.set(q.sourceName, m); }
-  m.set(q.day, (m.get(q.day) ?? 0) + q.value);
+  if (!m) { m = new Map(); store.set(detachString(q.sourceName), m); }
+  const prev = m.get(q.day);
+  if (prev === undefined) m.set(detachString(q.day), q.value);
+  else m.set(q.day, prev + q.value);
 }
 
 export function newQuantityStore(): DailyBySource { return new Map(); }

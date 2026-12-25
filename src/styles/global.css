@@ -256,13 +256,16 @@
     max-height: calc(100dvh - 24px); overflow-y: auto;
     background: var(--surface); color: var(--text);
     box-shadow: 0 24px 64px rgb(17 19 23 / 0.28);
+    transition: opacity 160ms ease, transform 160ms ease;
   }
+  dialog.modal.is-closing { opacity: 0; transform: translateY(10px) scale(0.985); }
+  dialog.modal.is-closing::backdrop { opacity: 0; }
   dialog.modal.modal-export { max-width: 440px; }
   @media (min-width: 720px) {
     dialog.modal { padding: var(--s5); }
     dialog.modal.modal-export { max-width: 720px; }
   }
-  dialog.modal::backdrop { background: rgb(17 19 23 / 0.62); }
+  dialog.modal::backdrop { background: rgb(17 19 23 / 0.62); transition: opacity 160ms ease; }
   .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s3); }
   .modal-sub { margin-top: var(--s1); }
   .export-body { display: grid; gap: 10px; margin-top: 10px; align-items: center; }

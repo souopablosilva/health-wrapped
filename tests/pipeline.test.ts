@@ -24,6 +24,26 @@ describe('pipeline (zip streaming)', () => {
     expect(progress.at(-1)).toBe(100);
   });
 
+  it('emits intermediate progress ticks when reading multi-chunk zips', async () => {
+    const { xml } = syntheticXml({ workoutsPerYear: 10, hrRecordsPerDay: 2, years: [2026] });
+    // Store an uncompressible >1 MB dummy non-XML entry so the zip spans several 256 KB slices.
+    const pad = new Uint8Array(1_100_000);
+    let seed = 0x12345678;
+    for (let i = 0; i < pad.length; i++) { seed = (seed * 1664525 + 1013904223) >>> 0; pad[i] = seed & 0xff; }
+    const multiZip = zipSync({
+      'apple_health_export/export.xml': [strToU8(xml), { level: 0 }],
+      'apple_health_export/routes/route.gpx': [pad, { level: 0 }],
+    });
+    const ticks: number[] = [];
+    const data = await parseZipBlob(new Blob([multiZip as BlobPart]), {
+      fileName: 'large.zip',
+      onProgress: (p) => ticks.push(p.percent),
+    });
+    expect(data.years).toEqual([2026]);
+    expect(ticks.some((pct) => pct > 0 && pct < 100)).toBe(true);
+    expect(ticks.at(-1)).toBe(100);
+  });
+
   it('parses a direct xml file', async () => {
     const { xml } = syntheticXml({ workoutsPerYear: 20, hrRecordsPerDay: 2, years: [2026] });
     const data = await parseXmlBlob(new Blob([xml]), { fileName: 'exportar.xml' });

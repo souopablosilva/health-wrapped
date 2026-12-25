@@ -183,6 +183,10 @@ function StepMockup({ step, lang }: { step: number; lang: Lang }) {
 export function ExportGuideDialog({ lang, open, onClose, onPick }: { lang: Lang; open: boolean; onClose: () => void; onPick: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const swipeStart = useRef<number | null>(null);
+  const closeTimer = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const [closing, setClosing] = useState(false);
   const [step, setStep] = useState(0);
   const d = dictionaries[lang];
   const l = d.landing;
@@ -190,28 +194,59 @@ export function ExportGuideDialog({ lang, open, onClose, onPick }: { lang: Lang;
   const cur = l.steps[step] ?? l.steps[0]!;
   const isLast = step === total - 1;
 
+  const clearCloseTimer = () => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
+
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const handleNativeClose = () => onClose();
+    const handleNativeClose = () => {
+      clearCloseTimer();
+      setClosing(false);
+      onCloseRef.current();
+    };
     el.addEventListener("close", handleNativeClose);
-    return () => el.removeEventListener("close", handleNativeClose);
-  }, [onClose]);
+    return () => {
+      el.removeEventListener("close", handleNativeClose);
+      clearCloseTimer();
+    };
+  }, []);
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (open && !el.open) {
-      setStep(0);
-      el.showModal();
+    if (open) {
+      clearCloseTimer();
+      setClosing(false);
+      if (!el.open) {
+        setStep(0);
+        el.showModal();
+      }
+    } else if (el.open) {
+      el.close();
     }
-    if (!open && el.open) el.close();
   }, [open]);
 
   const closeDialog = () => {
     const el = ref.current;
-    if (el?.open) el.close();
-    onClose();
+    if (!el?.open || closeTimer.current !== null) return;
+    const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) {
+      el.close();
+      onCloseRef.current();
+      return;
+    }
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = null;
+      setClosing(false);
+      if (el.open) el.close();
+      onCloseRef.current();
+    }, 160);
   };
 
   function onKeyDown(e: KeyboardEvent) {
@@ -227,10 +262,11 @@ export function ExportGuideDialog({ lang, open, onClose, onPick }: { lang: Lang;
   return (
     <dialog
       ref={ref}
-      class="modal modal-export"
+      class={closing ? "modal modal-export is-closing" : "modal modal-export"}
       aria-labelledby="export-guide-title"
       data-testid="export-guide-dialog"
       onKeyDown={onKeyDown}
+      onCancel={(e) => { e.preventDefault(); closeDialog(); }}
       onClick={(e) => {
         if (e.target === ref.current) closeDialog();
       }}
@@ -302,7 +338,7 @@ export function ExportGuideDialog({ lang, open, onClose, onPick }: { lang: Lang;
               <button
                 type="button"
                 class="btn btn-primary"
-                onClick={() => { closeDialog(); onPick(); }}
+                onClick={() => { onPick(); closeDialog(); }}
                 data-testid="export-guide-pick"
               >
                 {l.howScreens.pickBtn}

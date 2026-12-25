@@ -55,6 +55,10 @@ export default function App() {
 
   // demo=1 in the URL restores the demo (e.g. reload or shared link).
   useEffect(() => {
+    if (phase === 'error' && typeof scrollTo === 'function') scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [phase]);
+
+  useEffect(() => {
     if (url.demo && !data) {
       setData(loadDemo());
       setPhase('ready');
@@ -78,6 +82,7 @@ export default function App() {
       return;
     }
     setPhase('loading');
+    if (typeof scrollTo === 'function') scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     let worker: Worker;
     try {
       worker = new Worker(new URL('../parser/worker.ts', import.meta.url), { type: 'module' });
@@ -103,6 +108,11 @@ export default function App() {
       }
     };
     worker.onerror = () => {
+      stopWorker();
+      setError('worker-failed');
+      setPhase('error');
+    };
+    worker.onmessageerror = () => {
       stopWorker();
       setError('worker-failed');
       setPhase('error');
