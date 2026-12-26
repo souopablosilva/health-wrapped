@@ -4,6 +4,7 @@ import { dictionaries, fill, fmtDate, fmtDec, fmtDuration, fmtHour, fmtInt, fmtP
 import { HeatLegend, HourMatrix, MonthlyBars, YearHeatmap } from './charts';
 import { downloadBlob } from '../lib/poster';
 import { LangSwitch } from './common';
+import { energyInsight } from '../lib/energy';
 
 interface Props {
   data: WrappedData;
@@ -49,6 +50,7 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
   };
 
   const steps = audit?.steps ?? s.steps;
+  const energy = energyInsight(s, data.workouts, audit?.activitySummaryDaysCovered);
 
   return (
     <>
@@ -87,6 +89,23 @@ export function Report({ data, year, lang, onYear, onLang, onStories, onReset, o
           <div class="kpi"><span class="kpi-value">{fmtInt(s.activeDays, lang)}</span><span class="kpi-label">{r.kpis.activeDays}</span></div>
           <div class="kpi"><span class="kpi-value">{fill(r.kpiDays, { n: s.streak.longestActiveDayStreak })}</span><span class="kpi-label">{r.kpis.streak}</span></div>
           {s.ringsAvailable && <div class="kpi"><span class="kpi-value">{fmtInt(s.ringsClosedDays ?? 0, lang)}</span><span class="kpi-label">{r.kpis.rings}</span></div>}
+        </section>
+
+        <section class="card" data-testid="energy" aria-labelledby="energy-title">
+          <h2 class="section-title" id="energy-title">{r.energyTitle}</h2>
+          {energy.hasData && energy.totalKcal !== null ? (
+            <div class="steps-summary">
+              <p class="energy-total"><b class="num">{fmtInt(energy.totalKcal, lang)}</b> <span class="energy-unit">kcal</span> <span class="energy-year">{fill(r.energyInYear, { year })}</span></p>
+              {energy.avgPerDayKcal !== null && (
+                <p class="small muted">{fill(energy.avgBasis === 'covered' ? r.energyAvgCovered : r.energyAvgActive, { n: fmtInt(energy.avgPerDayKcal, lang), days: fmtInt(energy.avgDays, lang) })}</p>
+              )}
+              {energy.workoutKcal !== null && energy.workoutSharePct !== null && (
+                <p class="small muted">{fill(r.energyWorkouts, { n: fmtInt(energy.workoutKcal, lang), p: fmtInt(energy.workoutSharePct, lang) })}</p>
+              )}
+            </div>
+          ) : (
+            <p class="small muted" style={{ marginTop: '8px' }} data-testid="energy-empty">{r.energyNone}</p>
+          )}
         </section>
 
         {s.yoy && (

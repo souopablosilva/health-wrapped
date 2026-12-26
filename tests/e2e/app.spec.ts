@@ -82,15 +82,19 @@ test('full journey: landing, language, demo stories, poster PNG, report, upload 
   await page.keyboard.press('ArrowLeft');
   await page.waitForSelector('[data-card="1"]');
   await nextCard(page);
-  for (const n of [3, 4, 5, 6, 7, 8]) {
+  await page.waitForSelector('[data-card="3"]');
+  await expect(page.getByTestId('story-energy')).toContainText('kcal ativas queimadas');
+  await expect(page.getByTestId('story-energy')).not.toContainText('Fonte:');
+  await page.screenshot({ path: `${PRINTS}/stories-energy-360.png` });
+  for (const n of [4, 5, 6, 7, 8, 9]) {
     await nextCard(page);
     await page.waitForSelector(`[data-card="${n}"]`);
-    if (n === 8) await page.screenshot({ path: `${PRINTS}/stories-archetype-360.png` });
+    if (n === 9) await page.screenshot({ path: `${PRINTS}/stories-archetype-360.png` });
   }
   await nextCard(page);
-  await page.waitForSelector('[data-card="9"]');
-  await nextCard(page);
   await page.waitForSelector('[data-card="10"]');
+  await nextCard(page);
+  await page.waitForSelector('[data-card="11"]');
   await page.waitForSelector('[data-testid=poster-preview]');
 
   // poster themes + downloads
@@ -126,6 +130,8 @@ test('full journey: landing, language, demo stories, poster PNG, report, upload 
   await expect(page).toHaveURL(/view=report/);
   await page.waitForSelector('[data-testid=kpis]');
   await expect(page.getByTestId('demo-banner')).toBeVisible();
+  await expect(page.getByTestId('energy')).toContainText('Calorias queimadas');
+  await expect(page.getByTestId('energy')).not.toContainText(/Pelo resumo|Somando a energia|Fonte:/);
   await page.screenshot({ path: `${PRINTS}/report-1280.png`, fullPage: true });
   await page.locator('[data-testid=audit]').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${PRINTS}/report-audit-1280.png` });

@@ -3,8 +3,9 @@ import type { AnnualSummary, WrappedData } from '../types/health';
 import { dictionaries, fill, fmtDate, fmtDateShort, fmtDec, fmtDuration, fmtHours, fmtHour, fmtInt, fmtPct, type Lang } from '../i18n';
 import { Contours, HourMatrix, MonthlyBars } from './charts';
 import { downloadBlob, renderPosterBlob, renderStoryBlob, shareOrDownload, type PosterTheme } from '../lib/poster';
+import { energyInsight, type EnergyInsight } from '../lib/energy';
 
-export const CARD_COUNT = 10;
+export const CARD_COUNT = 11;
 const STORY_MS = 8000;
 
 interface Props {
@@ -55,8 +56,11 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
     return () => removeEventListener('keydown', onKey);
   });
 
+  const coveredDays = data.audit.years.find((a) => a.year === s.year)?.activitySummaryDaysCovered;
+  const energy = useMemo(() => energyInsight(s, data.workouts, coveredDays), [s, data, coveredDays]);
+
   const shareCard = async () => {
-    const lines = cardShareLines(i, s, lang);
+    const lines = cardShareLines(i, s, lang, energy);
     const blob = await renderStoryBlob(lines, s.year, lang, data.demo);
     await shareOrDownload(blob, `health-wrapped-${s.year}-card-${i + 1}.png`, d.brand);
   };
@@ -144,13 +148,14 @@ export function Stories({ data, summary: s, lang, onClose, onOpenReport }: Props
           <div class="story-body" aria-live="polite">
             {i === 0 && <Cover s={s} lang={lang} />}
             {i === 1 && <BigNumber s={s} lang={lang} />}
-            {i === 2 && <Consistency s={s} lang={lang} />}
-            {i === 3 && <Modalities s={s} lang={lang} />}
-            {i === 4 && <PeakMonth s={s} lang={lang} />}
-            {i === 5 && <Clock s={s} lang={lang} />}
-            {i === 6 && <YearOverYear s={s} lang={lang} />}
-            {i === 7 && <Archetype s={s} lang={lang} />}
-            {i === 8 && <Records s={s} lang={lang} />}
+            {i === 2 && <Energy s={s} e={energy} lang={lang} />}
+            {i === 3 && <Consistency s={s} lang={lang} />}
+            {i === 4 && <Modalities s={s} lang={lang} />}
+            {i === 5 && <PeakMonth s={s} lang={lang} />}
+            {i === 6 && <Clock s={s} lang={lang} />}
+            {i === 7 && <YearOverYear s={s} lang={lang} />}
+            {i === 8 && <Archetype s={s} lang={lang} />}
+            {i === 9 && <Records s={s} lang={lang} />}
             {isPoster && <PosterCard s={s} lang={lang} demo={data.demo} onOpenReport={onOpenReport} setStatus={setStatus} />}
           </div>
 
@@ -212,11 +217,52 @@ function BigNumber({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   );
 }
 
+function Energy({ s, e, lang }: { s: AnnualSummary; e: EnergyInsight; lang: Lang }) {
+  const st = dictionaries[lang].stories;
+  if (!e.hasData || e.totalKcal === null) {
+    return (
+      <div class="story-fill" data-card="3" data-testid="story-energy">
+        <div>
+          <p class="st-kicker">{st.energyKicker}</p>
+          <h2 class="st-title">{fill(st.energyEmptyTitle, { year: s.year })}</h2>
+          <p class="st-sub">{st.energyEmptyText}</p>
+        </div>
+      </div>
+    );
+  }
+  const covered = e.avgBasis === 'covered';
+  return (
+    <div class="story-fill" data-card="3" data-testid="story-energy">
+      <p class="st-kicker">{st.energyKicker}</p>
+      <div>
+        <div class="st-big energy-big">{fmtInt(e.totalKcal, lang)}</div>
+        <p class="st-sub">{fill(st.energySub, { year: s.year })}</p>
+      </div>
+      <div class={"stat-row" + (e.workoutKcal === null ? " single" : "")}>
+        {e.avgPerDayKcal !== null && (
+          <div class="stat-box">
+            <b>{fmtInt(e.avgPerDayKcal, lang)}</b>
+            <span>{covered ? st.energyAvgCovered : st.energyAvgActive}</span>
+            <small>{fill(covered ? st.energyAvgCoveredDetail : st.energyAvgActiveDetail, { days: fmtInt(e.avgDays, lang) })}</small>
+          </div>
+        )}
+        {e.workoutKcal !== null && (
+          <div class="stat-box">
+            <b>{fmtInt(e.workoutKcal, lang)}</b>
+            <span>{st.energyWorkouts}</span>
+            {e.workoutSharePct !== null && <small>{fill(st.energyWorkoutsDetail, { p: fmtInt(e.workoutSharePct, lang) })}</small>}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Consistency({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   const st = dictionaries[lang].stories;
   const k = s.streak;
   return (
-    <div class="story-fill" data-card="3">
+    <div class="story-fill" data-card="4">
       <p class="st-kicker">{st.consistencyKicker}</p>
       <div>
         <div class="st-big">{fmtInt(k.longestActiveDayStreak, lang)}</div>
@@ -238,7 +284,7 @@ function Modalities({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   const top = s.modalities.slice(0, 5);
   const max = Math.max(1, ...top.map((m) => m.durationMin));
   return (
-    <div class="story-fill" data-card="4">
+    <div class="story-fill" data-card="5">
       <div>
         <p class="st-kicker">{st.modalitiesKicker}</p>
         <h2 class="st-title">{st.modalitiesTitle}</h2>
@@ -265,7 +311,7 @@ function PeakMonth({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   const st = d.stories;
   const pm = s.peakMonth ? s.months[s.peakMonth - 1]! : null;
   return (
-    <div class="story-fill" data-card="5">
+    <div class="story-fill" data-card="6">
       <div>
         <p class="st-kicker">{st.peakKicker}</p>
         <h2 class="st-title">{pm ? fill(st.peakTitle, { month: d.monthsLong[pm.month - 1]! }) : ''}</h2>
@@ -281,7 +327,7 @@ function Clock({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   const d = dictionaries[lang];
   const st = d.stories;
   return (
-    <div class="story-fill" data-card="6">
+    <div class="story-fill" data-card="7">
       <div>
         <p class="st-kicker">{st.clockKicker}</p>
         <h2 class="st-title">{s.peakHour !== null ? fill(st.clockTitle, { hour: fmtHour(s.peakHour, lang) }) : ''}</h2>
@@ -302,7 +348,7 @@ function YearOverYear({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   const y = s.yoy;
   if (!y) {
     return (
-      <div class="story-fill" data-card="7">
+      <div class="story-fill" data-card="8">
         <div>
           <p class="st-kicker">{st.milestoneKicker}</p>
           <h2 class="st-title">{st.milestoneTitle}</h2>
@@ -321,7 +367,7 @@ function YearOverYear({ s, lang }: { s: AnnualSummary; lang: Lang }) {
     { label: st.yoyDays, cur: fmtInt(s.activeDays, lang), prev: fmtInt(y.previousActiveDays, lang), delta: y.activeDaysDeltaPct },
   ];
   return (
-    <div class="story-fill" data-card="7">
+    <div class="story-fill" data-card="8">
       <div>
         <p class="st-kicker">{st.yoyKicker}</p>
         <h2 class="st-title">{fill(st.yoyTitle, { year: s.year, prev: y.previousYear })}</h2>
@@ -371,7 +417,7 @@ export function AttributeBars({ s, lang }: { s: AnnualSummary; lang: Lang }) {
 function Archetype({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   const st = dictionaries[lang].stories;
   return (
-    <div class="story-fill" data-card="8">
+    <div class="story-fill" data-card="9">
       <div>
         <p class="st-kicker">{st.archetypeKicker}</p>
         <h2 class="st-big arch-name" style={{ marginTop: '8px', color: 'var(--coral-soft)' }}>{st.archetypes[s.archetype.id].name}</h2>
@@ -387,7 +433,7 @@ function Records({ s, lang }: { s: AnnualSummary; lang: Lang }) {
   const st = d.stories;
   const r = s.records;
   return (
-    <div class="story-fill" data-card="9">
+    <div class="story-fill" data-card="10">
       <p class="st-kicker">{st.recordsKicker}</p>
       <div class="record-list">
         {r.longest && (
@@ -437,7 +483,7 @@ function PosterCard({ s, lang, demo, onOpenReport, setStatus }: { s: AnnualSumma
   const share = async () => { if (blobRef.current) { await shareOrDownload(blobRef.current, fname, st.posterKicker); } };
 
   return (
-    <div class="poster-stage" data-card="10">
+    <div class="poster-stage" data-card="11">
       <div class="poster-preview">
         {url ? <img src={url} alt={fill(st.posterPreviewAlt, { year: s.year })} data-testid="poster-preview" data-theme={theme} /> : <span class="st-note">{st.posterWorking}</span>}
       </div>
@@ -464,18 +510,27 @@ function PosterCard({ s, lang, demo, onOpenReport, setStatus }: { s: AnnualSumma
   );
 }
 
-function cardShareLines(i: number, s: AnnualSummary, lang: Lang) {
+function cardShareLines(i: number, s: AnnualSummary, lang: Lang, e: EnergyInsight) {
   const d = dictionaries[lang];
   const st = d.stories;
   switch (i) {
     case 0: return { kicker: st.coverKicker, title: fill(st.season, { year: s.year }), big: fmtInt(s.workouts, lang), sub: st.coverWorkouts, details: [`${fmtHours(s.durationMin, lang)} h · ${st.coverHours}`, `${s.activeDays} · ${st.coverActiveDays}`] };
     case 1: return { kicker: st.bigKicker, title: fill(st.bigWorkouts, { year: s.year }), big: fmtInt(s.workouts, lang), sub: fill(st.bigHours, { h: fmtHours(s.durationMin, lang) }), details: [fill(st.bigAnalogy, { n: fmtDec(s.analogies.marathonsInTime, lang, 1) })] };
-    case 2: return { kicker: st.consistencyKicker, title: st.consistencyStreak, big: String(s.streak.longestActiveDayStreak), details: [`${s.activeDays} · ${st.consistencyActiveDays}`, `${s.streak.longestWeekStreak} · ${st.consistencyWeekStreak}`] };
-    case 3: return { kicker: st.modalitiesKicker, title: st.modalitiesTitle, details: s.modalities.slice(0, 5).map((m) => `${d.modalities[m.modality]} · ${fill(st.modalitiesItem, { n: m.count, h: fmtHours(m.durationMin, lang) })}`) };
-    case 4: { const pm = s.peakMonth ? s.months[s.peakMonth - 1]! : null; return { kicker: st.peakKicker, title: pm ? fill(st.peakTitle, { month: d.monthsLong[pm.month - 1]! }) : '', big: pm ? String(pm.workouts) : '', sub: pm ? fill(st.peakDetail, { n: pm.workouts, h: fmtHours(pm.durationMin, lang) }) : '', details: [] }; }
-    case 5: return { kicker: st.clockKicker, title: s.peakHour !== null ? fill(st.clockTitle, { hour: fmtHour(s.peakHour, lang) }) : '', big: st.clockClubs[s.timeClub], details: [s.peakWeekday !== null ? fill(st.clockWeekday, { day: d.weekdaysLong[s.peakWeekday]! }) : ''] };
-    case 6: return { kicker: st.yoyKicker, title: s.yoy ? fill(st.yoyTitle, { year: s.year, prev: s.yoy.previousYear }) : st.milestoneTitle, big: s.yoy && s.yoy.workoutsDeltaPct !== null ? fmtPct(s.yoy.workoutsDeltaPct, lang) : fmtInt(s.workouts, lang), sub: st.yoyWorkouts, details: [] };
-    case 7: return { kicker: st.archetypeKicker, title: st.archetypes[s.archetype.id].name, sub: archetypeReason(s, lang), details: ATTRS.map((k) => `${st.attributes[k]}: ${s.archetype.attributes[k]}`) };
+    case 2: {
+      if (!e.hasData || e.totalKcal === null) return { kicker: st.energyKicker, title: fill(st.energyEmptyTitle, { year: s.year }), sub: st.energyEmptyText, details: [] };
+      const covered = e.avgBasis === 'covered';
+      const details = [
+        e.avgPerDayKcal !== null ? `${fmtInt(e.avgPerDayKcal, lang)} · ${covered ? st.energyAvgCovered : st.energyAvgActive}` : '',
+        e.workoutKcal !== null ? `${fmtInt(e.workoutKcal, lang)} · ${st.energyWorkouts}` : '',
+      ].filter(Boolean);
+      return { kicker: st.energyKicker, title: fill(st.energySub, { year: s.year }), big: fmtInt(e.totalKcal, lang), sub: 'kcal', details };
+    }
+    case 3: return { kicker: st.consistencyKicker, title: st.consistencyStreak, big: String(s.streak.longestActiveDayStreak), details: [`${s.activeDays} · ${st.consistencyActiveDays}`, `${s.streak.longestWeekStreak} · ${st.consistencyWeekStreak}`] };
+    case 4: return { kicker: st.modalitiesKicker, title: st.modalitiesTitle, details: s.modalities.slice(0, 5).map((m) => `${d.modalities[m.modality]} · ${fill(st.modalitiesItem, { n: m.count, h: fmtHours(m.durationMin, lang) })}`) };
+    case 5: { const pm = s.peakMonth ? s.months[s.peakMonth - 1]! : null; return { kicker: st.peakKicker, title: pm ? fill(st.peakTitle, { month: d.monthsLong[pm.month - 1]! }) : '', big: pm ? String(pm.workouts) : '', sub: pm ? fill(st.peakDetail, { n: pm.workouts, h: fmtHours(pm.durationMin, lang) }) : '', details: [] }; }
+    case 6: return { kicker: st.clockKicker, title: s.peakHour !== null ? fill(st.clockTitle, { hour: fmtHour(s.peakHour, lang) }) : '', big: st.clockClubs[s.timeClub], details: [s.peakWeekday !== null ? fill(st.clockWeekday, { day: d.weekdaysLong[s.peakWeekday]! }) : ''] };
+    case 7: return { kicker: st.yoyKicker, title: s.yoy ? fill(st.yoyTitle, { year: s.year, prev: s.yoy.previousYear }) : st.milestoneTitle, big: s.yoy && s.yoy.workoutsDeltaPct !== null ? fmtPct(s.yoy.workoutsDeltaPct, lang) : fmtInt(s.workouts, lang), sub: st.yoyWorkouts, details: [] };
+    case 8: return { kicker: st.archetypeKicker, title: st.archetypes[s.archetype.id].name, sub: archetypeReason(s, lang), details: ATTRS.map((k) => `${st.attributes[k]}: ${s.archetype.attributes[k]}`) };
     default: return { kicker: st.recordsKicker, title: st.recordsKicker, details: [s.records.longest ? `${st.recordLongest}: ${fmtDuration(s.records.longest.durationMin, lang)}` : '', s.records.biggestDay ? `${st.recordBiggestDay}: ${fmtDuration(s.records.biggestDay.durationMin, lang)}` : ''] };
   }
 }

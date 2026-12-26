@@ -23,7 +23,7 @@ Total: 333 strings.
 | `landing.eyebrow` | Retrospectiva anual · Apple Saúde | Year in review · Apple Health |
 | `landing.title1` | Seu ano de treino, | Your year of training, |
 | `landing.title2` | em stories e números. | as stories and numbers. |
-| `landing.lead` | Abra o .zip exportado do app Saúde e veja seus treinos do ano em 10 cards para compartilhar e em um relatório completo. | Open the .zip exported from the Health app and see your workouts of the year in 10 shareable cards and a full report. |
+| `landing.lead` | Abra o .zip exportado do app Saúde e veja seus treinos do ano em 11 cards para compartilhar e em um relatório completo. | Open the .zip exported from the Health app and see your workouts of the year in 11 shareable cards and a full report. |
 | `landing.privacyBadge` | 100% no seu navegador · zero upload | 100% in your browser · zero upload |
 | `landing.dropTitle` | Solte seu arquivo aqui | Drop your file here |
 | `landing.dropHint` | Arquivo .zip exportado do Saúde, ou o exportar.xml de dentro dele | The .zip exported from Health, or the export.xml inside it |
@@ -37,7 +37,7 @@ Total: 333 strings.
 | `landing.steps[2]` | Salve o arquivo .zip em Arquivos e escolha esse arquivo aqui. | Save the .zip file to Files, then choose that file here. |
 | `landing.howNote` | O arquivo pode ter centenas de MB. A leitura acontece no seu aparelho e pode levar alguns segundos. | The file can be hundreds of MB. It is read on your device and may take a few seconds. |
 | `landing.features[0].title` | Stories 9:16 | 9:16 Stories |
-| `landing.features[0].text` | Dez cards verticais com seus números do ano, prontos para compartilhar. | Ten vertical cards with your numbers of the year, ready to share. |
+| `landing.features[0].text` | Onze cards verticais com seus números do ano, prontos para compartilhar. | Eleven vertical cards with your numbers of the year, ready to share. |
 | `landing.features[1].title` | Pôster 1080×1920 | 1080×1920 poster |
 | `landing.features[1].text` | Um resumo em PNG com tema escuro ou claro, com ou sem calorias. | A summary PNG in a dark or light theme, with or without calories. |
 | `landing.features[2].title` | Relatório completo | Full report |
@@ -193,8 +193,6 @@ Total: 333 strings.
 | `report.kpis.streak` | Maior sequência | Longest streak |
 | `report.kpis.rings` | Dias com anéis fechados | Days with all rings closed |
 | `report.kpiDays` | {n} dias | {n} days |
-| `report.energyFromSummary` | Pelo resumo de atividade do relógio | From the watch activity summary |
-| `report.energyFromWorkouts` | Somando a energia dos treinos | Adding up workout energy |
 | `report.partialNote` | Ano parcial: dados de {start} a {end}. | Partial year: data from {start} to {end}. |
 | `report.yoyTitle` | Comparado com {prev} | Compared with {prev} |
 | `report.yoyPartial` | {prev} tem dados só de parte do ano. | {prev} only has data for part of the year. |
